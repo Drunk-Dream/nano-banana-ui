@@ -1,0 +1,316 @@
+/* Tailwind CSS v4 导入 */
+@import 'tailwindcss';
+
+/* 自定义暗色模式变体 */
+@custom-variant dark (&:is(.dark *));
+
+/* 主题颜色变量 - 香蕉主题 🍌 */
+:root {
+	color-scheme: light;
+
+	/* 基础圆角 */
+	--radius: 0.75rem;
+
+	/* 香蕉主题暖色调 (使用 oklch 颜色空间获得更鲜艳的颜色) */
+	--banana-yellow: oklch(0.92 0.15 95);
+	--banana-light: oklch(0.95 0.08 95);
+	--banana-dark: oklch(0.75 0.18 85);
+
+	/* 基础色 */
+	--background: oklch(0.99 0.01 90);
+	--foreground: oklch(0.25 0.02 280);
+
+	/* 卡片 */
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.25 0.02 280);
+
+	/* 弹出层 */
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.25 0.02 280);
+
+	/* 主色调 - 琥珀色/橙色 */
+	--primary: oklch(0.68 0.19 65);
+	--primary-foreground: oklch(0.99 0.01 90);
+
+	/* 次要色 */
+	--secondary: oklch(0.95 0.05 80);
+	--secondary-foreground: oklch(0.40 0.05 70);
+
+	/* 柔和色 */
+	--muted: oklch(0.96 0.02 85);
+	--muted-foreground: oklch(0.55 0.03 270);
+
+	/* 强调色 */
+	--accent: oklch(0.93 0.08 75);
+	--accent-foreground: oklch(0.40 0.05 70);
+
+	/* 危险/错误色 */
+	--destructive: oklch(0.60 0.25 25);
+	--destructive-foreground: oklch(0.99 0.01 90);
+
+	/* 成功色 */
+	--success: oklch(0.65 0.18 145);
+	--success-foreground: oklch(0.99 0.01 90);
+
+	/* 警告色 */
+	--warning: oklch(0.78 0.16 75);
+	--warning-foreground: oklch(0.25 0.02 280);
+
+	/* 信息色 */
+	--info: oklch(0.62 0.18 240);
+	--info-foreground: oklch(0.99 0.01 90);
+
+	/* 边框和输入 */
+	--border: oklch(0.90 0.01 85);
+	--input: oklch(0.90 0.01 85);
+	--ring: oklch(0.68 0.19 65);
+}
+
+/* 暗色模式 */
+.dark {
+	color-scheme: dark;
+
+	--background: oklch(0.15 0.02 280);
+	--foreground: oklch(0.98 0.01 90);
+
+	--card: oklch(0.20 0.02 280);
+	--card-foreground: oklch(0.98 0.01 90);
+
+	--popover: oklch(0.20 0.02 280);
+	--popover-foreground: oklch(0.98 0.01 90);
+
+	--primary: oklch(0.75 0.18 70);
+	--primary-foreground: oklch(0.15 0.02 280);
+
+	--secondary: oklch(0.25 0.03 280);
+	--secondary-foreground: oklch(0.98 0.01 90);
+
+	--muted: oklch(0.25 0.02 280);
+	--muted-foreground: oklch(0.65 0.02 270);
+
+	--accent: oklch(0.30 0.05 280);
+	--accent-foreground: oklch(0.98 0.01 90);
+
+	--destructive: oklch(0.65 0.23 25);
+	--destructive-foreground: oklch(0.98 0.01 90);
+
+	--success: oklch(0.65 0.18 145);
+	--success-foreground: oklch(0.15 0.02 280);
+
+	--warning: oklch(0.75 0.16 75);
+	--warning-foreground: oklch(0.15 0.02 280);
+
+	--info: oklch(0.65 0.18 240);
+	--info-foreground: oklch(0.15 0.02 280);
+
+	--border: oklch(1 0 0 / 10%);
+	--input: oklch(1 0 0 / 15%);
+	--ring: oklch(0.70 0.15 70);
+}
+
+/* 将 CSS 变量映射到 Tailwind 主题 */
+@theme inline {
+	/* 圆角 */
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+	--radius-2xl: calc(var(--radius) + 8px);
+
+	/* 颜色 */
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+	--color-warning: var(--warning);
+	--color-warning-foreground: var(--warning-foreground);
+	--color-info: var(--info);
+	--color-info-foreground: var(--info-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	/* 香蕉主题色 */
+	--color-banana: var(--banana-yellow);
+	--color-banana-light: var(--banana-light);
+	--color-banana-dark: var(--banana-dark);
+}
+
+/* 基础样式 */
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		@apply bg-background text-foreground antialiased;
+	}
+
+	/* 优化焦点样式 */
+	*:focus-visible {
+		@apply outline-2 outline-ring outline-offset-2;
+	}
+}
+
+/* 组件样式 */
+@layer components {
+	/* 玻璃态卡片效果 */
+	.glass-card {
+		@apply bg-white/80 backdrop-blur-md shadow-xl border border-white/20;
+	}
+
+	.dark .glass-card {
+		@apply bg-card/80 border-border/20;
+	}
+
+	/* 增强的输入框样式 */
+	.enhanced-input {
+		@apply w-full px-4 py-2.5 border-2 border-input rounded-lg;
+		@apply focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20;
+		@apply transition-all duration-200;
+		@apply placeholder:text-muted-foreground;
+		@apply bg-background text-foreground;
+	}
+
+	.enhanced-input:hover {
+		@apply border-primary/50;
+	}
+
+	/* 增强的选择框样式 */
+	.enhanced-select {
+		@apply w-full px-4 py-2.5 border-2 border-input rounded-lg;
+		@apply focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20;
+		@apply transition-all duration-200 appearance-none;
+		@apply cursor-pointer bg-background text-foreground;
+		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+		background-position: right 0.5rem center;
+		background-repeat: no-repeat;
+		background-size: 1.5em 1.5em;
+		padding-right: 2.5rem;
+	}
+
+	.enhanced-select:hover {
+		@apply border-primary/50;
+	}
+
+	.dark .enhanced-select {
+		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23d1d5db' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+	}
+
+	/* 增强的按钮样式 */
+	.btn-primary {
+		@apply w-full font-semibold py-3 px-6 rounded-lg;
+		@apply bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500;
+		@apply text-white shadow-lg shadow-primary/30;
+		@apply hover:shadow-xl hover:shadow-primary/40 hover:scale-[1.02];
+		@apply active:scale-[0.98];
+		@apply disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:shadow-lg;
+		@apply transition-all duration-200;
+	}
+
+	/* 增强的文本域样式 */
+	.enhanced-textarea {
+		@apply w-full px-4 py-3 border-2 border-input rounded-lg resize-vertical;
+		@apply focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20;
+		@apply transition-all duration-200;
+		@apply placeholder:text-muted-foreground;
+		@apply bg-background text-foreground;
+	}
+
+	.enhanced-textarea:hover {
+		@apply border-primary/50;
+	}
+}
+
+/* 工具类 */
+@layer utilities {
+	/* 入场动画 */
+	@keyframes fade-in-up {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes fade-in-down {
+		from {
+			opacity: 0;
+			transform: translateY(-20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes scale-in {
+		from {
+			opacity: 0;
+			transform: scale(0.95);
+		}
+		to {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+
+	@keyframes shimmer {
+		from {
+			background-position: -100% 0;
+		}
+		to {
+			background-position: 100% 0;
+		}
+	}
+
+	.animate-fade-in-up {
+		animation: fade-in-up 0.5s ease-out;
+	}
+
+	.animate-fade-in-down {
+		animation: fade-in-down 0.5s ease-out;
+	}
+
+	.animate-scale-in {
+		animation: scale-in 0.3s ease-out;
+	}
+
+	.animate-shimmer {
+		animation: shimmer 2s infinite;
+	}
+
+	/* 延迟动画类 */
+	.delay-100 {
+		animation-delay: 100ms;
+	}
+
+	.delay-200 {
+		animation-delay: 200ms;
+	}
+
+	.delay-300 {
+		animation-delay: 300ms;
+	}
+}
