@@ -9,10 +9,10 @@
   // 状态管理
   let apiUrl = $state('https://generativelanguage.googleapis.com/v1beta');
   let apiKey = $state('');
-  let model = $state('gemini-2.0-flash-exp-image-generation');
+  let model = $state('gemini-2.5-flash-image');
   let prompt = $state('');
   let aspectRatio = $state('1:1');
-  let numberOfImages = $state(1);
+  let imageSize = $state('1K');
   let isGenerating = $state(false);
   let generatedImages = $state<string[]>([]);
   let error = $state<string | null>(null);
@@ -69,8 +69,8 @@
     aspectRatio = value;
   }
 
-  function handleNumberOfImagesChange(value: number) {
-    numberOfImages = value;
+  function handleImageSizeChange(value: string) {
+    imageSize = value;
   }
 
   // Toast 通知管理
@@ -105,7 +105,7 @@
     isGenerating = true;
     error = null;
     generatedImages = [];
-    addToast(`开始生成 ${numberOfImages} 张图片...`, 'info');
+    addToast('开始生成图片...', 'info');
 
     try {
       const images = await generateImage({
@@ -113,12 +113,12 @@
         apiKey,
         model,
         prompt,
-        numberOfImages,
-        aspectRatio
+        aspectRatio,
+        ...(model === 'gemini-3-pro-image-preview' ? { imageSize } : {})
       });
 
       generatedImages = images;
-      addToast(`成功生成 ${images.length} 张图片!`, 'success');
+      addToast('成功生成图片!', 'success');
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : '生成图片时发生未知错误';
       error = errorMsg;
@@ -177,16 +177,17 @@
         <PromptPanel
           {prompt}
           {aspectRatio}
-          {numberOfImages}
+          {model}
+          {imageSize}
           {isGenerating}
           onPromptChange={handlePromptChange}
           onAspectRatioChange={handleAspectRatioChange}
-          onNumberOfImagesChange={handleNumberOfImagesChange}
+          onImageSizeChange={handleImageSizeChange}
           onGenerate={handleGenerate}
         />
 
         <!-- 图片展示 -->
-        <ImageGallery images={generatedImages} {error} {isGenerating} {numberOfImages} />
+        <ImageGallery images={generatedImages} {error} {isGenerating} />
       </div>
 
       <!-- 页脚 -->

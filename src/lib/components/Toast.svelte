@@ -29,10 +29,10 @@
   };
 
   const styles = {
-    success: 'bg-success/10 border-success text-success-foreground',
-    error: 'bg-destructive/10 border-destructive text-destructive-foreground',
-    info: 'bg-info/10 border-info text-info-foreground',
-    warning: 'bg-warning/10 border-warning text-warning-foreground'
+    success: 'bg-success/10 border-success text-success',
+    error: 'bg-destructive/10 border-destructive text-destructive',
+    info: 'bg-info/10 border-info text-info',
+    warning: 'bg-warning/10 border-warning text-warning'
   };
 
   const iconColors = {
@@ -52,6 +52,7 @@
       role="alert"
     >
       <div class="{iconColors[toast.type]} shrink-0">
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
         {@html icons[toast.type]}
       </div>
       <p class="flex-1 text-sm font-medium">{toast.message}</p>

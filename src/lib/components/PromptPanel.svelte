@@ -2,35 +2,49 @@
   interface Props {
     prompt: string;
     aspectRatio: string;
-    numberOfImages: number;
+    model: string;
+    imageSize?: string;
     isGenerating: boolean;
     onPromptChange: (value: string) => void;
     onAspectRatioChange: (value: string) => void;
-    onNumberOfImagesChange: (value: number) => void;
+    onImageSizeChange?: (value: string) => void;
     onGenerate: () => void;
   }
 
   let {
     prompt,
     aspectRatio,
-    numberOfImages,
+    model,
+    imageSize = '1K',
     isGenerating,
     onPromptChange,
     onAspectRatioChange,
-    onNumberOfImagesChange,
+    onImageSizeChange,
     onGenerate
   }: Props = $props();
 
   const aspectRatios = [
     { value: '1:1', label: '1:1 正方形', icon: '⬜' },
+    { value: '2:3', label: '2:3 竖屏', icon: '📱' },
+    { value: '3:2', label: '3:2 横屏', icon: '🖼️' },
+    { value: '3:4', label: '3:4 竖屏', icon: '📄' },
+    { value: '4:3', label: '4:3 横屏', icon: '🖥️' },
+    { value: '4:5', label: '4:5 竖屏', icon: '📱' },
+    { value: '5:4', label: '5:4 横屏', icon: '🖼️' },
     { value: '9:16', label: '9:16 竖屏', icon: '📱' },
     { value: '16:9', label: '16:9 横屏', icon: '🖥️' },
-    { value: '3:4', label: '3:4 竖屏', icon: '📄' },
-    { value: '4:3', label: '4:3 横屏', icon: '🖼️' }
+    { value: '21:9', label: '21:9 超宽', icon: '🖥️' }
+  ];
+
+  const imageSizes = [
+    { value: '1K', label: '1K', icon: '📐' },
+    { value: '2K', label: '2K', icon: '📏' },
+    { value: '4K', label: '4K', icon: '📊' }
   ];
 
   let promptLength = $derived(prompt.length);
   let isPromptValid = $derived(prompt.trim().length > 0);
+  let showImageSize = $derived(model === 'gemini-3-pro-image-preview');
 </script>
 
 <div class="glass-card rounded-xl p-6 mb-6 animate-fade-in-up delay-100">
@@ -93,45 +107,38 @@
         value={aspectRatio}
         onchange={(e) => onAspectRatioChange(e.currentTarget.value)}
       >
-        {#each aspectRatios as ratio}
+        {#each aspectRatios as ratio (ratio.value)}
           <option value={ratio.value}>{ratio.icon} {ratio.label}</option>
         {/each}
       </select>
     </div>
 
-    <!-- Number of Images -->
-    <div class="group">
-      <label for="numberOfImages" class="block text-sm font-semibold text-foreground mb-2">
-        <span class="inline-flex items-center gap-1">
-          <svg class="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
-            <path
-              d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"
-            />
-          </svg>
-          生成数量
-          <span class="ml-auto text-primary font-bold">{numberOfImages}</span>
-        </span>
-      </label>
-      <div class="relative pt-1">
-        <input
-          id="numberOfImages"
-          type="range"
-          min="1"
-          max="4"
-          step="1"
-          class="w-full h-2.5 bg-linear-to-r from-amber-200 to-orange-200 rounded-lg appearance-none cursor-pointer slider"
-          value={numberOfImages}
-          oninput={(e) => onNumberOfImagesChange(parseInt(e.currentTarget.value))}
-          style="--value: {((numberOfImages - 1) / 3) * 100}%"
-        />
-        <div class="flex justify-between text-xs text-muted-foreground mt-2 px-1">
-          <span class={numberOfImages === 1 ? 'text-primary font-semibold' : ''}>1</span>
-          <span class={numberOfImages === 2 ? 'text-primary font-semibold' : ''}>2</span>
-          <span class={numberOfImages === 3 ? 'text-primary font-semibold' : ''}>3</span>
-          <span class={numberOfImages === 4 ? 'text-primary font-semibold' : ''}>4</span>
-        </div>
+    <!-- Image Size (only for gemini-3-pro-image-preview) -->
+    {#if showImageSize}
+      <div class="group">
+        <label for="imageSize" class="block text-sm font-semibold text-foreground mb-2">
+          <span class="inline-flex items-center gap-1">
+            <svg class="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"
+              />
+            </svg>
+            图片尺寸
+          </span>
+        </label>
+        <select
+          id="imageSize"
+          class="enhanced-select"
+          value={imageSize}
+          onchange={(e) => onImageSizeChange?.(e.currentTarget.value)}
+        >
+          {#each imageSizes as size (size.value)}
+            <option value={size.value}>{size.icon} {size.label}</option>
+          {/each}
+        </select>
       </div>
-    </div>
+    {/if}
 
     <!-- Generate Button -->
     <button
@@ -174,38 +181,3 @@
     </button>
   </div>
 </div>
-
-<style>
-  /* 自定义滑块样式 */
-  .slider::-webkit-slider-thumb {
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-    cursor: pointer;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    transition: all 0.2s;
-  }
-
-  .slider::-webkit-slider-thumb:hover {
-    transform: scale(1.2);
-    box-shadow: 0 4px 8px rgba(245, 158, 11, 0.4);
-  }
-
-  .slider::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-    cursor: pointer;
-    border: none;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    transition: all 0.2s;
-  }
-
-  .slider::-moz-range-thumb:hover {
-    transform: scale(1.2);
-    box-shadow: 0 4px 8px rgba(245, 158, 11, 0.4);
-  }
-</style>

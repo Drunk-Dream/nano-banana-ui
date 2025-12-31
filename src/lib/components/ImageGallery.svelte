@@ -7,10 +7,9 @@
     images: string[];
     error: string | null;
     isGenerating?: boolean;
-    numberOfImages?: number;
   }
 
-  let { images, error, isGenerating = false, numberOfImages = 1 }: Props = $props();
+  let { images, error, isGenerating = false }: Props = $props();
 
   let lightboxOpen = $state(false);
   let currentImageIndex = $state(0);
@@ -45,7 +44,9 @@
     role="alert"
   >
     <div class="flex items-start gap-3">
-      <div class="shrink-0 w-10 h-10 bg-destructive/20 rounded-full flex items-center justify-center">
+      <div
+        class="shrink-0 w-10 h-10 bg-destructive/20 rounded-full flex items-center justify-center"
+      >
         <svg class="w-5 h-5 text-destructive" fill="currentColor" viewBox="0 0 20 20">
           <path
             fill-rule="evenodd"
@@ -74,7 +75,7 @@
       </div>
     </div>
 
-    <ImageSkeleton count={numberOfImages} />
+    <ImageSkeleton count={1} />
   </div>
 {/if}
 
@@ -103,7 +104,7 @@
       class:md:grid-cols-3={images.length === 3}
       class:md:grid-cols-4={images.length === 4}
     >
-      {#each images as image, index}
+      {#each images as image, index (index)}
         <div
           role="button"
           tabindex="0"

@@ -143,7 +143,7 @@
       <div
         class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 max-w-[90vw] overflow-x-auto p-2"
       >
-        {#each images as image, index}
+        {#each images as image, index (index)}
           <button
             type="button"
             onclick={() => onNavigate(index)}

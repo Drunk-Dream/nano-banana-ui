@@ -12,7 +12,8 @@
   class:md:grid-cols-3={count === 3}
   class:md:grid-cols-4={count === 4}
 >
-  {#each Array(count) as _, index (index)}
+  <!-- eslint-disable @typescript-eslint/no-unused-vars -->
+  {#each Array.from({ length: count }) as _, index (index)}
     <div class="relative aspect-square overflow-hidden rounded-lg bg-gray-100 shadow-sm">
       <div class="absolute inset-0 skeleton-shimmer"></div>
       <div class="absolute inset-0 flex items-center justify-center">

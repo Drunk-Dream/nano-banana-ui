@@ -12,7 +12,7 @@
 
   const predefinedModels = [
     { value: 'gemini-2.5-flash-image', label: 'Gemini 2.5 Flash' },
-    { value: 'gemini-3-pro-preview', label: 'Gemini 3 Pro (预览)' }
+    { value: 'gemini-3-pro-image-preview', label: 'Gemini 3 Pro (预览)' }
   ];
 
   // 验证状态
@@ -107,7 +107,7 @@
         value={model}
         onchange={(e) => onModelChange(e.currentTarget.value)}
       >
-        {#each predefinedModels as modelOption}
+        {#each predefinedModels as modelOption (modelOption.value)}
           <option value={modelOption.value}>{modelOption.label}</option>
         {/each}
       </select>

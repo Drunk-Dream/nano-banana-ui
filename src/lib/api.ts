@@ -1,8 +1,11 @@
 // API 类型定义
-export interface GenerationConfig {
-  responseModalities: string[];
-  numberOfImages: number;
+export interface ImageConfig {
   aspectRatio: string;
+  imageSize?: string;
+}
+
+export interface GenerationConfig {
+  imageConfig: ImageConfig;
 }
 
 export interface ImagePart {
@@ -33,16 +36,25 @@ export interface GenerateImageParams {
   apiKey: string;
   model: string;
   prompt: string;
-  numberOfImages: number;
   aspectRatio: string;
+  imageSize?: string;
 }
 
 // 生成图片的主函数
 export async function generateImage(params: GenerateImageParams): Promise<string[]> {
-  const { apiUrl, apiKey, model, prompt, numberOfImages, aspectRatio } = params;
+  const { apiUrl, apiKey, model, prompt, aspectRatio, imageSize } = params;
 
   // 构建完整的 API 端点
   const endpoint = `${apiUrl}/models/${model}:generateContent?key=${apiKey}`;
+
+  // 构建 imageConfig
+  const imageConfig: ImageConfig = {
+    aspectRatio
+  };
+
+  if (imageSize) {
+    imageConfig.imageSize = imageSize;
+  }
 
   // 构建请求体
   const requestBody = {
@@ -51,10 +63,9 @@ export async function generateImage(params: GenerateImageParams): Promise<string
         parts: [{ text: prompt }]
       }
     ],
-    generationConfig: {
-      responseModalities: ['TEXT', 'IMAGE'],
-      numberOfImages,
-      aspectRatio
+    config: {
+      responseModalities: ['Image'],
+      imageConfig
     }
   };
 
