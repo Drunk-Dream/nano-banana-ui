@@ -9,6 +9,7 @@
   import { onMount } from 'svelte';
   import { themeMode, setThemeMode } from '$lib/stores/theme';
   import { supportsImageSize } from '$lib/models';
+  import { addRun } from '$lib/history';
 
   interface ApiConfig {
     id: string;
@@ -342,24 +343,20 @@
       pushToast({ message: '请先配置 API 地址', type: 'warning' });
       return;
     }
-
     if (!apiKey.trim()) {
       error = '请先输入 API 密钥';
       pushToast({ message: '请先配置 API 密钥', type: 'warning' });
       return;
     }
-
     if (!prompt.trim()) {
       error = '请先输入提示词';
       pushToast({ message: '请先输入提示词', type: 'warning' });
       return;
     }
-
     isGenerating = true;
     error = null;
     generatedImages = [];
     pushToast({ message: '开始生成图片...', type: 'info' });
-
     try {
       const images = await generateImage({
         apiUrl,
@@ -369,9 +366,26 @@
         aspectRatio,
         ...(supportsImageSize(model) ? { imageSize } : {})
       });
-
       generatedImages = images;
       pushToast({ message: '成功生成图片!', type: 'success' });
+      // 自动保存到历史记录
+      try {
+        const result = await addRun({
+          prompt,
+          model,
+          aspectRatio,
+          imageSize: supportsImageSize(model) ? imageSize : undefined,
+          images
+        });
+        if (!result.success) {
+          console.warn('Failed to save to history:', result.error);
+          if (result.error?.includes('存储空间')) {
+            pushToast({ message: result.error, type: 'warning', duration: 5000 });
+          }
+        }
+      } catch (historyError) {
+        console.error('Failed to save to history:', historyError);
+      }
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : '生成图片时发生未知错误';
       error = errorMsg;
@@ -387,7 +401,9 @@
   <meta name="description" content="Google Gemini API 图片生成前端界面" />
 </svelte:head>
 
-<div class="min-h-screen lg:h-dvh lg:overflow-hidden bg-linear-to-br from-amber-50 via-orange-50 to-yellow-100">
+<div
+  class="min-h-screen lg:h-dvh lg:overflow-hidden bg-linear-to-br from-amber-50 via-orange-50 to-yellow-100"
+>
   <!-- 顶部装饰条 -->
   <div class="h-1.5 shrink-0 bg-linear-to-r from-yellow-400 via-amber-500 to-orange-500"></div>
 
@@ -397,10 +413,74 @@
       <div class="shrink-0">
         <!-- 标题区域 -->
         <div class="relative text-center mb-10 lg:mb-4">
-        <!-- 主题选择器 - 桌面端右上角 -->
-        <div class="absolute top-0 right-0 hidden lg:block">
+          <!-- 主题选择器 - 桌面端右上角 -->
+          <div class="absolute top-0 right-0 hidden lg:flex items-center gap-4">
+            <a
+              href="/history"
+              class="inline-flex items-center gap-2 px-4 py-2 bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 border border-white/20 rounded-xl text-sm font-bold transition-all hover:scale-105"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              历史记录
+            </a>
+            <select
+              class="enhanced-select w-auto text-sm"
+              value={$themeMode}
+              onchange={(e) => setThemeMode(e.currentTarget.value as 'system' | 'light' | 'dark')}
+            >
+              <option value="system">跟随系统</option>
+              <option value="light">浅色</option>
+              <option value="dark">深色</option>
+            </select>
+          </div>
+
+          <div class="inline-flex items-center justify-center mb-4 lg:mb-2">
+            <div class="relative">
+              <div
+                class="w-16 h-16 lg:w-12 lg:h-12 bg-linear-to-br from-yellow-400 to-amber-500 rounded-2xl rotate-3 shadow-lg"
+              ></div>
+              <div
+                class="absolute inset-0 w-16 h-16 lg:w-12 lg:h-12 bg-linear-to-br from-amber-400 to-orange-500 rounded-2xl -rotate-3 shadow-lg opacity-80"
+              ></div>
+              <span class="absolute inset-0 flex items-center justify-center text-3xl lg:text-2xl"
+                >🍌</span
+              >
+            </div>
+          </div>
+          <h1
+            class="text-4xl sm:text-5xl lg:text-3xl font-extrabold bg-linear-to-r from-amber-600 via-orange-500 to-yellow-500 bg-clip-text text-transparent mb-3 lg:mb-1"
+          >
+            Nano Banana UI
+          </h1>
+          <p class="text-muted-foreground text-lg lg:text-base">
+            基于 Google Gemini API 的 AI 图片生成工具
+          </p>
+        </div>
+
+        <!-- 主题选择器 - 移动端 -->
+        <div class="flex justify-center gap-4 mb-6 lg:hidden">
+          <a
+            href="/history"
+            class="inline-flex items-center gap-2 px-4 py-2 bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 border border-white/20 rounded-xl text-sm font-bold transition-all hover:scale-105"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            历史记录
+          </a>
           <select
-            class="enhanced-select w-auto text-sm"
+            class="enhanced-select w-48 text-sm"
             value={$themeMode}
             onchange={(e) => setThemeMode(e.currentTarget.value as 'system' | 'light' | 'dark')}
           >
@@ -409,39 +489,6 @@
             <option value="dark">深色</option>
           </select>
         </div>
-
-        <div class="inline-flex items-center justify-center mb-4 lg:mb-2">
-          <div class="relative">
-            <div
-              class="w-16 h-16 lg:w-12 lg:h-12 bg-linear-to-br from-yellow-400 to-amber-500 rounded-2xl rotate-3 shadow-lg"
-            ></div>
-            <div
-              class="absolute inset-0 w-16 h-16 lg:w-12 lg:h-12 bg-linear-to-br from-amber-400 to-orange-500 rounded-2xl -rotate-3 shadow-lg opacity-80"
-            ></div>
-            <span class="absolute inset-0 flex items-center justify-center text-3xl lg:text-2xl">🍌</span>
-          </div>
-        </div>
-        <h1
-          class="text-4xl sm:text-5xl lg:text-3xl font-extrabold bg-linear-to-r from-amber-600 via-orange-500 to-yellow-500 bg-clip-text text-transparent mb-3 lg:mb-1"
-        >
-          Nano Banana UI
-        </h1>
-        <p class="text-muted-foreground text-lg lg:text-base">基于 Google Gemini API 的 AI 图片生成工具</p>
-      </div>
-
-      <!-- 主题选择器 - 移动端 -->
-      <div class="flex justify-center mb-6 lg:hidden">
-        <select
-          class="enhanced-select w-48 text-sm"
-          value={$themeMode}
-          onchange={(e) => setThemeMode(e.currentTarget.value as 'system' | 'light' | 'dark')}
-        >
-          <option value="system">跟随系统</option>
-          <option value="light">浅色</option>
-          <option value="dark">深色</option>
-        </select>
-      </div>
-
       </div>
 
       <!-- 主要内容区域 -->
