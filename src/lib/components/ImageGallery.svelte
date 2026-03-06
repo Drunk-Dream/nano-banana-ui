@@ -129,6 +129,7 @@
             src={image}
             alt="Generated image {index + 1}"
             class="w-full h-auto transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
             onload={() => handleImageLoad(index)}
           />
           <!-- 悬浮操作层 -->

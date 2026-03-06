@@ -401,7 +401,8 @@ interface ToastMessage {
 
 **测试时间**: 2026-03-06
 **测试工具**: Playwright + Chromium
-**测试环境**: 
+**测试环境**:
+
 - 桌面: 1280x800
 - 移动: 390x844
 - 开发服务器: http://localhost:5173
@@ -411,10 +412,8 @@ interface ToastMessage {
 1. **npm run lint**: ✅ 通过
    - 修复了evidence目录下测试文件的unused import
    - 修复了prettier格式问题
-   
 2. **npm run check**: ✅ 通过
    - Svelte类型检查无错误
-   
 3. **npm run build**: ✅ 通过
    - Client: 167 modules
    - Server: 206 modules
@@ -423,27 +422,32 @@ interface ToastMessage {
 ### 关键路径验证
 
 #### 1. 配置持久化 ✅
+
 - API URL/Key/Model均正确持久化到localStorage
 - 刷新页面后配置保持不变
 - 证据: task-12-config-persistence.png
 
 #### 2. Toast提示系统 ✅
+
 - 缺失提示词时正确显示warning toast
 - Toast使用role="status"和aria-live="polite"
 - 证据: task-12-missing-input-toast.png
 
 #### 3. 主题切换 ✅
+
 - Light/Dark主题正确应用到html.classList
 - 主题选择器在桌面端右上角,移动端顶部中央
 - 主题持久化到localStorage,刷新后保持
 - 证据: task-12-theme-light.png, task-12-theme-dark.png, task-12-theme-persistence.txt
 
 #### 4. 响应式布局 ✅
+
 - 桌面端: 双栏布局(420px + 自适应)
 - 移动端: 单列流式布局
 - 证据: task-12-desktop-responsive.png, task-12-mobile-responsive.png
 
 #### 5. 控制台错误检查 ✅
+
 - 页面加载和交互过程无console.error
 - 无pageerror事件
 - 证据: task-12-console-log.txt
@@ -468,6 +472,7 @@ interface ToastMessage {
 ### 证据文件清单
 
 生成10个证据文件:
+
 - 4个响应式布局截图(desktop/mobile, empty/filled)
 - 3个主题截图(light/dark/persistence)
 - 1个配置持久化截图

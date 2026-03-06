@@ -738,7 +738,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
 
 ## Final Verification Wave (4 parallel agents, ALL must APPROVE)
 
-- [ ] F1. Plan Compliance Audit — oracle
+- [x] F1. Plan Compliance Audit — oracle
 - [ ] F2. Code Quality Review — unspecified-high
 - [ ] F3. Real Manual QA — unspecified-high (+ playwright)
 - [ ] F4. Scope Fidelity Check — deep
