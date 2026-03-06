@@ -1,18 +1,6 @@
 <script lang="ts">
+  import { toasts, removeToast } from '$lib/stores/toast';
   import IconClose from './icons/IconClose.svelte';
-  export interface ToastMessage {
-    id: string;
-    message: string;
-    type: 'success' | 'error' | 'info' | 'warning';
-    duration?: number;
-  }
-
-  interface Props {
-    messages: ToastMessage[];
-    onRemove: (id: string) => void;
-  }
-
-  let { messages, onRemove }: Props = $props();
 
   const icons = {
     success: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -45,12 +33,14 @@
 </script>
 
 <div class="fixed top-4 right-4 z-50 space-y-2 max-w-md">
-  {#each messages as toast (toast.id)}
+  {#each $toasts as toast (toast.id)}
     <div
       class="toast-enter border-l-4 rounded-lg shadow-lg backdrop-blur-sm p-4 flex items-start gap-3 {styles[
         toast.type
       ]}"
-      role="alert"
+      role={toast.type === 'error' ? 'alert' : 'status'}
+      aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
+      aria-atomic="true"
     >
       <div class="{iconColors[toast.type]} shrink-0">
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -59,7 +49,7 @@
       <p class="flex-1 text-sm font-medium">{toast.message}</p>
       <button
         type="button"
-        onclick={() => onRemove(toast.id)}
+        onclick={() => removeToast(toast.id)}
         class="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
         aria-label="关闭"
       >

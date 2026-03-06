@@ -193,16 +193,87 @@ interface ToastMessage {
 ## Task 2.1: 根布局Theme初始化
 
 **实施方式**:
+
 - 在`src/routes/+layout.svelte`的`onMount`中调用`initTheme()`
 - 确保Theme初始化只在客户端执行一次
 - 保持布局文件简洁,只添加必要的初始化逻辑
 
 **验证结果**:
+
 - `npm run check`通过,无类型错误
 - LSP诊断无问题
 - Theme初始化逻辑已集成到应用根布局
 
 **关键发现**:
+
 - SvelteKit的`+layout.svelte`是全局初始化的理想位置
 - `onMount`确保代码只在浏览器环境执行,避免SSR问题
 - 根布局初始化保证所有页面都能正确应用主题
+
+## [2026-03-06T08:55] Task 7: Lightbox 无障碍完善
+
+### 实现策略
+
+- 在 Lightbox 打开时记录 `document.activeElement` 作为触发元素，关闭时尝试回焦（仅当元素仍在 DOM 中）
+- 打开时缓存 `document.body.style.overflow` 并设置为 `hidden`，在 effect 清理阶段恢复，避免覆盖已有 overflow 配置
+- 首焦点优先落到关闭按钮（可见时），否则回退到 dialog root
+
+### Focus Trap 细节
+
+- 固定 selector 使用：`a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])`
+- 在 dialog root 内 `querySelectorAll` 后通过 `el instanceof HTMLElement && el.offsetParent !== null` 过滤可见可聚焦元素
+- Tab 边界处理：
+  - 无可聚焦元素：`preventDefault` 并聚焦 dialog root
+  - `Shift+Tab` 且在第一个元素（或 root）：跳到最后一个
+  - `Tab` 且在最后一个元素：跳到第一个
+- 复用既有 `Escape` / `ArrowLeft` / `ArrowRight` 逻辑，不改变原导航行为
+
+### 验证结论
+
+- `src/lib/components/Lightbox.svelte` 的 LSP 诊断为 clean
+- `npm run check` 执行后失败，失败点位于 `src/routes/+page.svelte`（`addToast/toasts/removeToast` 未定义），非本次 Lightbox 改动引入
+
+## 任务5: 主题UI落地
+
+### 实现要点
+- **标题区域布局**: 使用`relative`定位容器,支持`absolute`定位的右上角控件
+- **响应式设计**: 
+  - 桌面端(lg+): `absolute top-0 right-0 hidden lg:block`
+  - 移动端: `flex justify-center mb-6 lg:hidden`
+- **样式复用**: 使用现有`.enhanced-select`样式保持UI一致性
+- **Store绑定**: 使用`$themeMode`访问store值,`setThemeMode`更新主题
+
+### Toast系统重构
+- 从组件内部状态迁移到`$lib/stores/toast.ts`
+- 使用`pushToast({ message, type, duration? })`替代`addToast()`
+- Toast组件简化为`<Toast />`无需传递props
+
+### Svelte 5特性
+- Store响应式访问: `$themeMode`自动订阅
+- 事件处理: `onchange={(e) => setThemeMode(e.currentTarget.value as ThemeMode)}`
+- 类型安全: 使用`as 'system' | 'light' | 'dark'`确保类型正确
+
+### 验证通过
+- `npm run check`: 0 errors, 0 warnings
+- 主题切换立即生效(setThemeMode会立即应用到document.documentElement)
+
+## Toast组件a11y升级 (任务6)
+
+### 实现要点
+- Toast组件改为从toast store直接读取($toasts)
+- 根据toast类型设置不同的a11y属性:
+  - error: `role="alert" aria-live="assertive"` (高优先级,立即通知)
+  - success/info/warning: `role="status" aria-live="polite"` (低优先级,等待通知)
+  - 所有toast: `aria-atomic="true"` (完整读取内容)
+- 关闭按钮保留`aria-label="关闭"`
+- 保留eslint-disable注释(其他类型图标仍需{@html})
+
+### 页面集成
+- +page.svelte移除本地toast状态管理
+- 改用`pushToast({ message, type, duration? })`
+- Toast组件无需props,直接`<Toast />`
+
+### 验证
+- lint通过(无eslint错误)
+- error toast使用assertive优先级
+- 其他toast使用polite优先级

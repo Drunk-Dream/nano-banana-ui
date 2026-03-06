@@ -15,8 +15,84 @@
 
   let { images, currentIndex, isOpen, onClose, onNavigate }: Props = $props();
 
+  const FOCUSABLE_SELECTOR =
+    'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
+  let dialogRoot = $state<HTMLDivElement | null>(null);
+  let closeButton = $state<HTMLButtonElement | null>(null);
+  let triggerElement: Element | null = null;
+  let previousBodyOverflow = '';
+
+  function getVisibleFocusableElements(root: HTMLElement): HTMLElement[] {
+    const elements = Array.from(root.querySelectorAll(FOCUSABLE_SELECTOR));
+
+    return elements.filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && el.offsetParent !== null
+    );
+  }
+
+  function handleFocusTrap(e: KeyboardEvent) {
+    if (!dialogRoot) return;
+
+    const focusableElements = getVisibleFocusableElements(dialogRoot);
+
+    if (focusableElements.length === 0) {
+      e.preventDefault();
+      dialogRoot.focus();
+      return;
+    }
+
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+    const activeElement = document.activeElement;
+
+    if (e.shiftKey && (activeElement === firstElement || activeElement === dialogRoot)) {
+      e.preventDefault();
+      lastElement.focus();
+      return;
+    }
+
+    if (!e.shiftKey && activeElement === lastElement) {
+      e.preventDefault();
+      firstElement.focus();
+      return;
+    }
+  }
+
+  $effect(() => {
+    if (!isOpen) return;
+
+    triggerElement = document.activeElement;
+    previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    queueMicrotask(() => {
+      if (!isOpen) return;
+
+      if (closeButton && closeButton.offsetParent !== null) {
+        closeButton.focus();
+        return;
+      }
+
+      dialogRoot?.focus();
+    });
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+
+      if (triggerElement instanceof HTMLElement && document.contains(triggerElement)) {
+        triggerElement.focus();
+      }
+    };
+  });
+
   function handleKeydown(e: KeyboardEvent) {
     if (!isOpen) return;
+
+    if (e.key === 'Tab') {
+      handleFocusTrap(e);
+      return;
+    }
 
     if (e.key === 'Escape') {
       onClose();
@@ -55,6 +131,7 @@
 
 {#if isOpen}
   <div
+    bind:this={dialogRoot}
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm lightbox-enter"
     onclick={handleBackdropClick}
     onkeydown={handleKeydown}
@@ -64,6 +141,7 @@
   >
     <!-- 关闭按钮 -->
     <button
+      bind:this={closeButton}
       type="button"
       onclick={onClose}
       class="absolute top-4 right-4 p-2 text-white hover:text-gray-300 transition-colors z-10"

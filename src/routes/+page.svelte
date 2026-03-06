@@ -3,9 +3,10 @@
   import ConfigPanel from '$lib/components/ConfigPanel.svelte';
   import ImageGallery from '$lib/components/ImageGallery.svelte';
   import PromptPanel from '$lib/components/PromptPanel.svelte';
-  import Toast, { type ToastMessage } from '$lib/components/Toast.svelte';
+  import Toast from '$lib/components/Toast.svelte';
+  import { pushToast } from '$lib/stores/toast';
   import { onMount } from 'svelte';
-
+  import { themeMode, setThemeMode } from '$lib/stores/theme';
   // 状态管理
   let apiUrl = $state('https://generativelanguage.googleapis.com/v1beta');
   let apiKey = $state('');
@@ -16,7 +17,6 @@
   let isGenerating = $state(false);
   let generatedImages = $state<string[]>([]);
   let error = $state<string | null>(null);
-  let toasts = $state<ToastMessage[]>([]);
 
   // localStorage 键名
   const STORAGE_KEYS = {
@@ -73,39 +73,24 @@
     imageSize = value;
   }
 
-  // Toast 通知管理
-  function addToast(message: string, type: ToastMessage['type'], duration = 4000) {
-    const id = `${Date.now()}-${Math.random()}`;
-    const toast: ToastMessage = { id, message, type, duration };
-    toasts = [...toasts, toast];
-
-    setTimeout(() => {
-      removeToast(id);
-    }, duration);
-  }
-
-  function removeToast(id: string) {
-    toasts = toasts.filter((t) => t.id !== id);
-  }
-
   // 生成图片
   async function handleGenerate() {
     if (!apiKey.trim()) {
       error = '请先输入 API 密钥';
-      addToast('请先配置 API 密钥', 'warning');
+      pushToast({ message: '请先配置 API 密钥', type: 'warning' });
       return;
     }
 
     if (!prompt.trim()) {
       error = '请先输入提示词';
-      addToast('请先输入提示词', 'warning');
+      pushToast({ message: '请先输入提示词', type: 'warning' });
       return;
     }
 
     isGenerating = true;
     error = null;
     generatedImages = [];
-    addToast('开始生成图片...', 'info');
+    pushToast({ message: '开始生成图片...', type: 'info' });
 
     try {
       const images = await generateImage({
@@ -118,11 +103,11 @@
       });
 
       generatedImages = images;
-      addToast('成功生成图片!', 'success');
+      pushToast({ message: '成功生成图片!', type: 'success' });
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : '生成图片时发生未知错误';
       error = errorMsg;
-      addToast(errorMsg, 'error', 6000);
+      pushToast({ message: errorMsg, type: 'error', duration: 6000 });
     } finally {
       isGenerating = false;
     }
@@ -141,7 +126,20 @@
   <div class="py-8 px-4 sm:px-6 lg:px-8">
     <div class="max-w-4xl mx-auto">
       <!-- 标题区域 -->
-      <div class="text-center mb-10">
+      <div class="relative text-center mb-10">
+        <!-- 主题选择器 - 桌面端右上角 -->
+        <div class="absolute top-0 right-0 hidden lg:block">
+          <select
+            class="enhanced-select w-auto text-sm"
+            value={$themeMode}
+            onchange={(e) => setThemeMode(e.currentTarget.value as 'system' | 'light' | 'dark')}
+          >
+            <option value="system">跟随系统</option>
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+          </select>
+        </div>
+
         <div class="inline-flex items-center justify-center mb-4">
           <div class="relative">
             <div
@@ -159,6 +157,19 @@
           Nano Banana UI
         </h1>
         <p class="text-muted-foreground text-lg">基于 Google Gemini API 的 AI 图片生成工具</p>
+      </div>
+
+      <!-- 主题选择器 - 移动端 -->
+      <div class="flex justify-center mb-6 lg:hidden">
+        <select
+          class="enhanced-select w-48 text-sm"
+          value={$themeMode}
+          onchange={(e) => setThemeMode(e.currentTarget.value as 'system' | 'light' | 'dark')}
+        >
+          <option value="system">跟随系统</option>
+          <option value="light">浅色</option>
+          <option value="dark">深色</option>
+        </select>
       </div>
 
       <!-- 主要内容区域 -->
@@ -211,4 +222,4 @@
 </div>
 
 <!-- Toast 通知 -->
-<Toast messages={toasts} onRemove={removeToast} />
+<Toast />
