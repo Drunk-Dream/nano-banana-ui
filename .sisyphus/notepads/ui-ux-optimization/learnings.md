@@ -141,3 +141,51 @@ interface ToastMessage {
 2. **类型安全**:TypeScript props确保正确使用
 3. **代码复用**:避免重复SVG代码
 4. **无障碍性**:统一aria-label处理(虽然实际应在按钮层级)
+
+## 任务2: Theme Store实现
+
+### Store设计决策
+
+1. **最小化原则**: 仅关注UI主题状态,不混入业务逻辑(prompt/apiKey等)
+   - 导出: `ThemeMode`类型、`themeMode` store、`setThemeMode`函数、`initTheme`函数
+   - localStorage key统一为`nano-banana-theme`,避免字符串重复
+
+2. **Idempotent初始化**: `initTheme()`使用`initialized`标志位确保重复调用无副作用
+   - 检查`typeof window === 'undefined'`避免SSR环境执行
+   - 读取localStorage时使用严格类型验证(`saved === 'light' || saved === 'dark' || saved === 'system'`)
+
+3. **matchMedia监听管理**:
+   - 仅在`system`模式下绑定`matchMedia('(prefers-color-scheme: dark)')`监听器
+   - 切换到`light`或`dark`模式时立即解绑监听器,避免内存泄漏
+   - 使用模块级变量`mediaQuery`和`mediaListener`存储引用,确保正确清理
+
+### 关键实现细节
+
+1. **立即应用主题**: `setThemeMode`调用流程
+   - 更新store: `themeMode.set(mode)`
+   - 写入localStorage(带try/catch容错)
+   - 调用`applyTheme(mode)`立即更新DOM(不等待下次渲染)
+   - 根据模式绑定/解绑matchMedia监听
+
+2. **applyTheme逻辑**:
+   - 计算`isDark`: `mode === 'dark' || (mode === 'system' && matchMedia.matches)`
+   - 使用`classList.toggle('dark', isDark)`控制主题
+   - 设置`data-theme`属性用于调试
+
+3. **容错机制**:
+   - localStorage读写失败时使用`console.warn`而非抛出错误
+   - 非法值回退到`system`模式
+   - SSR环境下所有DOM操作自动跳过
+
+### 验证结果
+
+- `npm run check`: 0 errors, 0 warnings
+- 文件位置: `src/lib/stores/theme.ts`
+- 导出: `ThemeMode`, `themeMode`, `setThemeMode`, `initTheme`
+
+### 技术收益
+
+1. **关注点分离**: Theme store专注UI状态,与业务逻辑解耦
+2. **内存安全**: matchMedia监听器正确管理,无泄漏风险
+3. **SSR兼容**: 所有浏览器API调用都有环境检测
+4. **可测试性**: idempotent设计便于单元测试
