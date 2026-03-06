@@ -9,9 +9,106 @@
   import { onMount } from 'svelte';
   import { themeMode, setThemeMode } from '$lib/stores/theme';
   import { supportsImageSize } from '$lib/models';
+
+  interface ApiConfig {
+    id: string;
+    url: string;
+    keys: string[];
+    selectedKeyIndex: number;
+  }
+
+  interface ApiConfigsStorage {
+    selectedApiConfigId: string;
+    configs: ApiConfig[];
+  }
+
+  const DEFAULT_API_URL = 'https://generativelanguage.googleapis.com/v1beta';
+
+  function createApiConfig(url: string = DEFAULT_API_URL, keys: string[] = []): ApiConfig {
+    return {
+      id:
+        typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      url,
+      keys,
+      selectedKeyIndex: keys.length > 0 ? 0 : -1
+    };
+  }
+
+  function normalizeApiConfig(config: ApiConfig): ApiConfig {
+    const keys = Array.isArray(config.keys)
+      ? config.keys.filter((key) => typeof key === 'string')
+      : [];
+
+    const maxIndex = keys.length - 1;
+    const normalizedSelectedKeyIndex =
+      keys.length === 0 ? -1 : Math.min(Math.max(config.selectedKeyIndex ?? 0, 0), maxIndex);
+
+    return {
+      id: config.id,
+      url: (config.url ?? '').trim(),
+      keys,
+      selectedKeyIndex: normalizedSelectedKeyIndex
+    };
+  }
+
+  function normalizeApiConfigsStorage(data: unknown): ApiConfigsStorage | null {
+    if (!data || typeof data !== 'object') {
+      return null;
+    }
+
+    const candidate = data as Partial<ApiConfigsStorage>;
+    if (!Array.isArray(candidate.configs)) {
+      return null;
+    }
+
+    const configs = candidate.configs
+      .filter((item): item is ApiConfig => {
+        return (
+          !!item &&
+          typeof item === 'object' &&
+          typeof item.id === 'string' &&
+          typeof item.url === 'string' &&
+          Array.isArray(item.keys)
+        );
+      })
+      .map((config) => normalizeApiConfig(config));
+
+    if (configs.length === 0) {
+      return {
+        selectedApiConfigId: '',
+        configs: [createApiConfig()]
+      };
+    }
+
+    const selectedApiConfigId =
+      typeof candidate.selectedApiConfigId === 'string' &&
+      configs.some((config) => config.id === candidate.selectedApiConfigId)
+        ? candidate.selectedApiConfigId
+        : configs[0].id;
+
+    return {
+      selectedApiConfigId,
+      configs
+    };
+  }
+
+  function migrateFromLegacyStorage(): ApiConfigsStorage {
+    const legacyApiUrl = localStorage.getItem(STORAGE_KEYS.API_URL) ?? DEFAULT_API_URL;
+    const legacyApiKey = localStorage.getItem(STORAGE_KEYS.API_KEY) ?? '';
+    const keys = legacyApiKey.trim() ? [legacyApiKey] : [];
+
+    const config = createApiConfig(legacyApiUrl.trim() || DEFAULT_API_URL, keys);
+
+    return {
+      selectedApiConfigId: config.id,
+      configs: [config]
+    };
+  }
   // 状态管理
-  let apiUrl = $state('https://generativelanguage.googleapis.com/v1beta');
-  let apiKey = $state('');
+  let apiConfigs = $state<ApiConfig[]>([createApiConfig()]);
+  let selectedApiConfigId = $state('');
   let model = $state('gemini-2.5-flash-image');
   let prompt = $state('');
   let aspectRatio = $state('1:1');
@@ -20,16 +117,41 @@
   let generatedImages = $state<string[]>([]);
   let error = $state<string | null>(null);
 
+  let selectedApiConfig = $derived(
+    apiConfigs.find((config) => config.id === selectedApiConfigId) ?? apiConfigs[0] ?? null
+  );
+
+  let apiUrl = $derived(selectedApiConfig?.url ?? '');
+  let apiKey = $derived(
+    selectedApiConfig && selectedApiConfig.selectedKeyIndex >= 0
+      ? (selectedApiConfig.keys[selectedApiConfig.selectedKeyIndex] ?? '')
+      : ''
+  );
+
   // 从 localStorage 加载设置
   onMount(() => {
     if (typeof window !== 'undefined') {
-      const savedApiUrl = localStorage.getItem(STORAGE_KEYS.API_URL);
-      const savedApiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+      const savedApiConfigs = localStorage.getItem(STORAGE_KEYS.API_CONFIGS);
       const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL);
 
-      if (savedApiUrl) apiUrl = savedApiUrl;
-      if (savedApiKey) apiKey = savedApiKey;
+      let loaded: ApiConfigsStorage;
+      if (savedApiConfigs) {
+        try {
+          const parsed = JSON.parse(savedApiConfigs);
+          loaded = normalizeApiConfigsStorage(parsed) ?? migrateFromLegacyStorage();
+        } catch {
+          loaded = migrateFromLegacyStorage();
+        }
+      } else {
+        loaded = migrateFromLegacyStorage();
+      }
+
+      apiConfigs = loaded.configs;
+      selectedApiConfigId = loaded.selectedApiConfigId || loaded.configs[0]?.id || '';
+
       if (savedModel) model = savedModel;
+
+      localStorage.setItem(STORAGE_KEYS.API_CONFIGS, JSON.stringify(loaded));
     }
   });
 
@@ -40,15 +162,160 @@
     }
   }
 
+  function saveApiConfigs(configs: ApiConfig[], activeId: string) {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const payload: ApiConfigsStorage = {
+      selectedApiConfigId: activeId,
+      configs
+    };
+
+    localStorage.setItem(STORAGE_KEYS.API_CONFIGS, JSON.stringify(payload));
+  }
+
+  function updateApiConfigs(updater: (configs: ApiConfig[]) => ApiConfig[], preferredId?: string) {
+    const nextConfigsRaw = updater(apiConfigs);
+    const nextConfigs = nextConfigsRaw.length > 0 ? nextConfigsRaw : [createApiConfig()];
+    const normalizedConfigs = nextConfigs.map((config) => normalizeApiConfig(config));
+
+    const nextSelectedId =
+      preferredId && normalizedConfigs.some((config) => config.id === preferredId)
+        ? preferredId
+        : normalizedConfigs.some((config) => config.id === selectedApiConfigId)
+          ? selectedApiConfigId
+          : normalizedConfigs[0].id;
+
+    apiConfigs = normalizedConfigs;
+    selectedApiConfigId = nextSelectedId;
+    saveApiConfigs(normalizedConfigs, nextSelectedId);
+  }
+
   // 事件处理函数
+  function handleSelectApiConfig(id: string) {
+    if (!apiConfigs.some((config) => config.id === id)) {
+      return;
+    }
+
+    selectedApiConfigId = id;
+    saveApiConfigs(apiConfigs, id);
+  }
+
+  function handleAddApiConfig() {
+    const config = createApiConfig();
+    updateApiConfigs((configs) => [...configs, config], config.id);
+  }
+
+  function handleRemoveApiConfig(id: string) {
+    updateApiConfigs(
+      (configs) => configs.filter((config) => config.id !== id),
+      selectedApiConfigId === id ? undefined : selectedApiConfigId
+    );
+  }
+
   function handleApiUrlChange(value: string) {
-    apiUrl = value;
-    saveToStorage(STORAGE_KEYS.API_URL, value);
+    updateApiConfigs((configs) =>
+      configs.map((config) =>
+        config.id === selectedApiConfigId
+          ? {
+              ...config,
+              url: value
+            }
+          : config
+      )
+    );
+  }
+
+  function handleSelectApiKey(index: number) {
+    updateApiConfigs((configs) =>
+      configs.map((config) => {
+        if (config.id !== selectedApiConfigId) {
+          return config;
+        }
+
+        if (index < 0 || index >= config.keys.length) {
+          return config;
+        }
+
+        return {
+          ...config,
+          selectedKeyIndex: index
+        };
+      })
+    );
+  }
+
+  function handleAddApiKey() {
+    updateApiConfigs((configs) =>
+      configs.map((config) => {
+        if (config.id !== selectedApiConfigId) {
+          return config;
+        }
+
+        const nextKeys = [...config.keys, ''];
+        return {
+          ...config,
+          keys: nextKeys,
+          selectedKeyIndex: nextKeys.length - 1
+        };
+      })
+    );
+  }
+
+  function handleRemoveApiKey(index: number) {
+    updateApiConfigs((configs) =>
+      configs.map((config) => {
+        if (config.id !== selectedApiConfigId) {
+          return config;
+        }
+
+        if (index < 0 || index >= config.keys.length) {
+          return config;
+        }
+
+        const nextKeys = config.keys.filter((_, keyIndex) => keyIndex !== index);
+        const nextSelectedKeyIndex =
+          nextKeys.length === 0
+            ? -1
+            : config.selectedKeyIndex > index
+              ? config.selectedKeyIndex - 1
+              : Math.min(config.selectedKeyIndex, nextKeys.length - 1);
+
+        return {
+          ...config,
+          keys: nextKeys,
+          selectedKeyIndex: nextSelectedKeyIndex
+        };
+      })
+    );
   }
 
   function handleApiKeyChange(value: string) {
-    apiKey = value;
-    saveToStorage(STORAGE_KEYS.API_KEY, value);
+    updateApiConfigs((configs) =>
+      configs.map((config) => {
+        if (config.id !== selectedApiConfigId) {
+          return config;
+        }
+
+        if (config.selectedKeyIndex < 0 || config.selectedKeyIndex >= config.keys.length) {
+          return {
+            ...config,
+            keys: [value],
+            selectedKeyIndex: 0
+          };
+        }
+
+        const nextKeys = config.keys.map((key, index) =>
+          index === config.selectedKeyIndex ? value : key
+        );
+
+        return {
+          ...config,
+          keys: nextKeys
+        };
+      })
+    );
   }
 
   function handleModelChange(value: string) {
@@ -70,6 +337,12 @@
 
   // 生成图片
   async function handleGenerate() {
+    if (!apiUrl.trim()) {
+      error = '请先配置 API 地址';
+      pushToast({ message: '请先配置 API 地址', type: 'warning' });
+      return;
+    }
+
     if (!apiKey.trim()) {
       error = '请先输入 API 密钥';
       pushToast({ message: '请先配置 API 密钥', type: 'warning' });
@@ -173,10 +446,18 @@
         <div class="space-y-6">
           <!-- 配置面板 -->
           <ConfigPanel
+            {apiConfigs}
+            {selectedApiConfigId}
             {apiUrl}
             {apiKey}
             {model}
+            onSelectApiConfig={handleSelectApiConfig}
+            onAddApiConfig={handleAddApiConfig}
+            onRemoveApiConfig={handleRemoveApiConfig}
             onApiUrlChange={handleApiUrlChange}
+            onSelectApiKey={handleSelectApiKey}
+            onAddApiKey={handleAddApiKey}
+            onRemoveApiKey={handleRemoveApiKey}
             onApiKeyChange={handleApiKeyChange}
             onModelChange={handleModelChange}
           />

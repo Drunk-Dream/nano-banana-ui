@@ -1,31 +1,106 @@
 <script lang="ts">
-  import { MODELS, getModelConfig } from '$lib/models';
+  import { MODELS } from '$lib/models';
+
+  interface ApiConfig {
+    id: string;
+    url: string;
+    keys: string[];
+    selectedKeyIndex: number;
+  }
 
   interface Props {
+    apiConfigs: ApiConfig[];
+    selectedApiConfigId: string;
     apiUrl: string;
     apiKey: string;
     model: string;
+    onSelectApiConfig: (id: string) => void;
+    onAddApiConfig: () => void;
+    onRemoveApiConfig: (id: string) => void;
     onApiUrlChange: (value: string) => void;
+    onSelectApiKey: (index: number) => void;
+    onAddApiKey: () => void;
+    onRemoveApiKey: (index: number) => void;
     onApiKeyChange: (value: string) => void;
     onModelChange: (value: string) => void;
   }
 
-  let { apiUrl, apiKey, model, onApiUrlChange, onApiKeyChange, onModelChange }: Props = $props();
+  let {
+    apiConfigs,
+    selectedApiConfigId,
+    apiUrl,
+    apiKey,
+    model,
+    onSelectApiConfig,
+    onAddApiConfig,
+    onRemoveApiConfig,
+    onApiUrlChange,
+    onSelectApiKey,
+    onAddApiKey,
+    onRemoveApiKey,
+    onApiKeyChange,
+    onModelChange
+  }: Props = $props();
 
+  let selectedConfig = $derived(
+    apiConfigs.find((config) => config.id === selectedApiConfigId) ?? apiConfigs[0] ?? null
+  );
 
-  // 验证状态
+  let selectedKeyIndex = $derived(selectedConfig?.selectedKeyIndex ?? -1);
   let isApiKeyFocused = $state(false);
   let showApiKeyHint = $derived(isApiKeyFocused && !apiKey.trim());
+  let maskedCurrentKey = $derived(apiKey ? `••••••${apiKey.slice(-4)}` : '未填写');
 </script>
 
 <div class="glass-card rounded-xl p-6 animate-fade-in-up">
-  <div class="flex items-center gap-2 mb-5">
-    <div class="w-1 h-6 bg-linear-to-b from-amber-500 to-orange-500 rounded-full"></div>
-    <h2 class="text-xl font-bold text-foreground">API 配置</h2>
+  <div class="flex items-center justify-between gap-3 mb-5">
+    <div class="flex items-center gap-2">
+      <div class="w-1 h-6 bg-linear-to-b from-amber-500 to-orange-500 rounded-full"></div>
+      <h2 class="text-xl font-bold text-foreground">API 配置</h2>
+    </div>
+    <button
+      type="button"
+      class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+      onclick={onAddApiConfig}
+      aria-label="新增 API 地址"
+    >
+      + 新增地址
+    </button>
   </div>
 
   <div class="space-y-5">
-    <!-- API URL -->
+    <div class="group">
+      <label for="apiConfigSelect" class="block text-sm font-semibold text-foreground mb-2"
+        >地址列表</label
+      >
+      <div class="flex gap-2">
+        <select
+          id="apiConfigSelect"
+          class="enhanced-select"
+          value={selectedApiConfigId}
+          onchange={(e) => onSelectApiConfig(e.currentTarget.value)}
+        >
+          {#each apiConfigs as config, index (config.id)}
+            <option value={config.id}>地址 {index + 1} · {config.url || '未填写 URL'}</option>
+          {/each}
+        </select>
+
+        <button
+          type="button"
+          class="text-xs font-semibold px-3 py-2 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          onclick={() => onRemoveApiConfig(selectedApiConfigId)}
+          disabled={apiConfigs.length <= 1}
+          aria-label="删除当前 API 地址"
+          title={apiConfigs.length <= 1 ? '至少保留一个地址' : '删除当前地址'}
+        >
+          删除地址
+        </button>
+      </div>
+      <p class="text-xs text-muted-foreground mt-2 ml-1">
+        每个地址可绑定多个 API 密钥，可随时切换与删除
+      </p>
+    </div>
+
     <div class="group">
       <label for="apiUrl" class="block text-sm font-semibold text-foreground mb-2">
         <span class="inline-flex items-center gap-1">
@@ -50,7 +125,55 @@
       <p class="text-xs text-muted-foreground mt-2 ml-1">💡 支持自定义中转服务地址</p>
     </div>
 
-    <!-- API Key -->
+    <div class="group">
+      <div class="flex items-center justify-between mb-2">
+        <label for="apiKeySelect" class="block text-sm font-semibold text-foreground"
+          >密钥列表</label
+        >
+        <button
+          type="button"
+          class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+          onclick={onAddApiKey}
+          aria-label="新增 API 密钥"
+        >
+          + 新增密钥
+        </button>
+      </div>
+
+      {#if selectedConfig}
+        <div class="flex gap-2">
+          <select
+            id="apiKeySelect"
+            class="enhanced-select"
+            value={String(selectedKeyIndex)}
+            onchange={(e) => onSelectApiKey(Number(e.currentTarget.value))}
+          >
+            {#if selectedConfig.keys.length === 0}
+              <option value="-1">暂无密钥</option>
+            {:else}
+              {#each selectedConfig.keys as key, index (`${selectedConfig.id}-${index}`)}
+                <option value={index}
+                  >密钥 {index + 1} · {key ? `••••••${key.slice(-4)}` : '未填写'}</option
+                >
+              {/each}
+            {/if}
+          </select>
+
+          <button
+            type="button"
+            class="text-xs font-semibold px-3 py-2 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            onclick={() => onRemoveApiKey(selectedKeyIndex)}
+            disabled={selectedConfig.keys.length === 0 || selectedKeyIndex < 0}
+            aria-label="删除当前 API 密钥"
+          >
+            删除密钥
+          </button>
+        </div>
+      {/if}
+
+      <p class="text-xs text-muted-foreground mt-2 ml-1">当前密钥：{maskedCurrentKey}</p>
+    </div>
+
     <div class="group">
       <label for="apiKey" class="block text-sm font-semibold text-foreground mb-2">
         <span class="inline-flex items-center gap-1">
@@ -74,7 +197,7 @@
           oninput={(e) => onApiKeyChange(e.currentTarget.value)}
           onfocus={() => (isApiKeyFocused = true)}
           onblur={() => (isApiKeyFocused = false)}
-          placeholder="请输入您的 API Key"
+          placeholder="请输入当前选中密钥"
         />
         {#if showApiKeyHint}
           <p class="text-xs text-warning mt-2 ml-1 animate-fade-in-down">
@@ -84,7 +207,6 @@
       </div>
     </div>
 
-    <!-- Model Selection -->
     <div class="group">
       <label for="model" class="block text-sm font-semibold text-foreground mb-2">
         <span class="inline-flex items-center gap-1">
