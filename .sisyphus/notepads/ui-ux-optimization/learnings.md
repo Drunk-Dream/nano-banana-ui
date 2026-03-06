@@ -295,3 +295,87 @@ interface ToastMessage {
 - 所有 localStorage 操作统一引用常量
 - Toast 和 Theme store 已在前序任务中完成集成
 
+
+## Task 11: ImageGallery可用性细化
+
+### 实施内容
+1. **懒加载优化**: 为`<img>`标签添加`loading="lazy"`属性,提升页面性能
+2. **可访问性增强**: 改进`aria-label`描述,从"查看图片 {index + 1}"改为"图片 {index + 1},按 Enter 或空格键打开预览,悬停可下载",提供更清晰的交互指引
+3. **保持现有功能**: 键盘交互(Enter/Space打开lightbox)、role=button、tabindex=0均保持不变
+
+### 技术细节
+- 图片懒加载通过HTML原生`loading="lazy"`实现,无需额外JS
+- aria-label包含操作提示,符合WCAG可访问性指南
+- 骨架屏count=1与项目实际需求一致(单图生成)
+
+### 验证结果
+- `npm run check`通过,无类型错误
+- 修复了img标签闭合问题(注释位置导致的语法错误)
+
+
+## Task 9: 桌面优先布局优化
+
+### 实现要点
+- 容器宽度: max-w-4xl → max-w-6xl (增加可用空间)
+- 桌面布局: `lg:grid lg:grid-cols-[420px_1fr] lg:gap-6`
+  - 左列: 420px固定宽度,包含ConfigPanel和PromptPanel
+  - 右列: 自适应宽度,包含ImageGallery
+  - 列间距: gap-6
+- 左列内部: space-y-6控制组件垂直间距
+- 移除组件外层mb-6: ConfigPanel/PromptPanel/ImageGallery的外层mb-6全部移除,改由父级space-y-6/gap-6统一控制
+- 移动端: 保持单列布局,顺序为配置→生成→结果
+
+### 布局优势
+- 桌面端减少滚动: 左侧操作区和右侧结果区并排显示
+- 层级更清晰: 左侧输入,右侧输出,符合用户心智模型
+- 响应式友好: 小屏自动回退到单列流式布局
+- 间距统一: 由父级容器统一控制,避免组件间距不一致
+
+### 技术细节
+- Tailwind Grid: 使用grid-cols-[420px_1fr]精确控制列宽
+- 响应式前缀: lg:前缀确保只在大屏生效
+- 间距策略: space-y-6用于单列,gap-6用于grid列间距
+- 组件解耦: 组件本身不带外边距,由父级布局控制
+
+### 验证结果
+- npm run check: 通过,无类型错误
+- npm run build: 成功构建
+- 桌面布局(1280x800): 双栏显示,左侧420px,右侧自适应
+- 移动端布局(390x844): 单列流式布局,无横向滚动
+
+## Task 10: PromptPanel可用性增强
+
+### 实现要点
+
+1. **快捷键支持**:
+   - 添加`handleKeyDown`函数监听`Ctrl+Enter`/`Cmd+Enter`
+   - 使用`canGenerate`派生状态确保仅在可生成时触发
+   - `e.preventDefault()`避免默认行为(如表单提交)
+
+2. **清空按钮**:
+   - 条件渲染:`{#if isPromptValid}`仅在有内容时显示
+   - 轻量样式:`text-xs text-muted-foreground hover:text-foreground`
+   - 使用emoji图标🗑️保持UI轻量
+
+3. **无障碍增强**:
+   - 生成按钮添加`aria-busy={isGenerating}`标记加载状态
+   - 添加`aria-live="polite"`实现状态变化通知
+   - 清空按钮添加`aria-label="清空提示词"`
+
+4. **派生状态优化**:
+   - 新增`canGenerate = $derived(!isGenerating && isPromptValid)`
+   - 替换按钮disabled逻辑,统一使用canGenerate
+   - 减少重复计算,提升代码可读性
+
+### 技术细节
+
+- **跨平台快捷键**: `e.ctrlKey || e.metaKey`兼容Windows/Linux和macOS
+- **事件绑定**: textarea添加`onkeydown={handleKeyDown}`
+- **状态同步**: 清空按钮调用`onPromptChange('')`保持状态一致
+
+### 验证结果
+
+- `npm run check`: 0 errors, 0 warnings
+- 快捷键仅在可生成时触发,符合预期
+- 清空按钮条件显示,避免UI噪音
+- 无障碍属性完整,支持屏幕阅读器

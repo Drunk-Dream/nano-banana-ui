@@ -41,7 +41,7 @@
 
 {#if error}
   <div
-    class="bg-destructive/10 backdrop-blur-sm border-2 border-destructive rounded-xl p-5 mb-6 animate-scale-in"
+    class="bg-destructive/10 backdrop-blur-sm border-2 border-destructive rounded-xl p-5 animate-scale-in"
     role="alert"
   >
     <div class="flex items-start gap-3">
@@ -66,7 +66,7 @@
 
 <!-- 骨架屏加载状态 -->
 {#if isGenerating}
-  <div class="glass-card rounded-xl p-6 mb-6 animate-fade-in-up delay-200">
+  <div class="glass-card rounded-xl p-6 animate-fade-in-up delay-200">
     <div class="flex items-center gap-2 mb-5">
       <div class="w-1 h-6 bg-linear-to-b from-amber-500 to-orange-500 rounded-full"></div>
       <h2 class="text-xl font-bold text-foreground">生成中</h2>
@@ -81,7 +81,7 @@
 {/if}
 
 {#if images.length > 0}
-  <div class="glass-card rounded-xl p-6 mb-6 animate-fade-in-up delay-200">
+  <div class="glass-card rounded-xl p-6 animate-fade-in-up delay-200">
     <div class="flex items-center justify-between mb-5">
       <div class="flex items-center gap-2">
         <div class="w-1 h-6 bg-linear-to-b from-green-500 to-emerald-500 rounded-full"></div>
@@ -117,7 +117,7 @@
               openLightbox(index);
             }
           }}
-          aria-label="查看图片 {index + 1}"
+          aria-label="图片 {index + 1}，按 Enter 或空格键打开预览，悬停可下载"
         >
           <!-- 加载占位符 -->
           {#if !loadedImages.has(index)}
@@ -131,7 +131,6 @@
             class="w-full h-auto transition-transform duration-300 group-hover:scale-105"
             onload={() => handleImageLoad(index)}
           />
-
           <!-- 悬浮操作层 -->
           <div
             class="absolute inset-0 bg-linear-to-t from-black/70 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-all duration-300"

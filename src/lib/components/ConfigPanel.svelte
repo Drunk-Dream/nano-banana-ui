@@ -20,7 +20,7 @@
   let showApiKeyHint = $derived(isApiKeyFocused && !apiKey.trim());
 </script>
 
-<div class="glass-card rounded-xl p-6 mb-6 animate-fade-in-up">
+<div class="glass-card rounded-xl p-6 animate-fade-in-up">
   <div class="flex items-center gap-2 mb-5">
     <div class="w-1 h-6 bg-linear-to-b from-amber-500 to-orange-500 rounded-full"></div>
     <h2 class="text-xl font-bold text-foreground">API 配置</h2>

@@ -45,9 +45,21 @@
   let promptLength = $derived(prompt.length);
   let isPromptValid = $derived(prompt.trim().length > 0);
   let showImageSize = $derived(model === 'gemini-3-pro-image-preview');
+  let canGenerate = $derived(!isGenerating && isPromptValid);
+
+  function handleKeyDown(e: KeyboardEvent) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && canGenerate) {
+      e.preventDefault();
+      onGenerate();
+    }
+  }
+
+  function handleClear() {
+    onPromptChange('');
+  }
 </script>
 
-<div class="glass-card rounded-xl p-6 mb-6 animate-fade-in-up delay-100">
+<div class="glass-card rounded-xl p-6 animate-fade-in-up delay-100">
   <div class="flex items-center gap-2 mb-5">
     <div class="w-1 h-6 bg-linear-to-b from-amber-500 to-orange-500 rounded-full"></div>
     <h2 class="text-xl font-bold text-foreground">图片生成</h2>
@@ -80,10 +92,21 @@
         class="enhanced-textarea {isPromptValid ? '' : 'border-input'}"
         value={prompt}
         oninput={(e) => onPromptChange(e.currentTarget.value)}
-        placeholder="描述您想要生成的图片，例如：一只可爱的橘猫在阳光下的花园里玩耍，周围开满了五颜六色的花朵..."
+        onkeydown={handleKeyDown}
+        placeholder="描述您想要生成的图片,例如:一只可爱的橘猫在阳光下的花园里玩耍,周围开满了五颜六色的花朵..."
       ></textarea>
       {#if !isPromptValid}
         <p class="text-xs text-muted-foreground mt-2 ml-1">✍️ 请描述您想要生成的图片内容</p>
+      {/if}
+      {#if isPromptValid}
+        <button
+          type="button"
+          class="text-xs text-muted-foreground hover:text-foreground transition-colors mt-2 ml-1"
+          onclick={handleClear}
+          aria-label="清空提示词"
+        >
+          🗑️ 清空
+        </button>
       {/if}
     </div>
 
@@ -145,7 +168,9 @@
       type="button"
       class="btn-primary mt-6"
       onclick={onGenerate}
-      disabled={isGenerating || !isPromptValid}
+      disabled={!canGenerate}
+      aria-busy={isGenerating}
+      aria-live="polite"
     >
       {#if isGenerating}
         <span class="flex items-center justify-center gap-2">

@@ -119,7 +119,7 @@
   <div class="h-1.5 bg-linear-to-r from-yellow-400 via-amber-500 to-orange-500"></div>
 
   <div class="py-8 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-4xl mx-auto">
+    <div class="max-w-6xl mx-auto">
       <!-- 标题区域 -->
       <div class="relative text-center mb-10">
         <!-- 主题选择器 - 桌面端右上角 -->
@@ -168,31 +168,34 @@
       </div>
 
       <!-- 主要内容区域 -->
-      <div class="space-y-6">
-        <!-- 配置面板 -->
-        <ConfigPanel
-          {apiUrl}
-          {apiKey}
-          {model}
-          onApiUrlChange={handleApiUrlChange}
-          onApiKeyChange={handleApiKeyChange}
-          onModelChange={handleModelChange}
-        />
+      <div class="space-y-6 lg:grid lg:grid-cols-[420px_1fr] lg:gap-6">
+        <!-- 左列:配置和提示词 -->
+        <div class="space-y-6">
+          <!-- 配置面板 -->
+          <ConfigPanel
+            {apiUrl}
+            {apiKey}
+            {model}
+            onApiUrlChange={handleApiUrlChange}
+            onApiKeyChange={handleApiKeyChange}
+            onModelChange={handleModelChange}
+          />
 
-        <!-- 提示词面板 -->
-        <PromptPanel
-          {prompt}
-          {aspectRatio}
-          {model}
-          {imageSize}
-          {isGenerating}
-          onPromptChange={handlePromptChange}
-          onAspectRatioChange={handleAspectRatioChange}
-          onImageSizeChange={handleImageSizeChange}
-          onGenerate={handleGenerate}
-        />
+          <!-- 提示词面板 -->
+          <PromptPanel
+            {prompt}
+            {aspectRatio}
+            {model}
+            {imageSize}
+            {isGenerating}
+            onPromptChange={handlePromptChange}
+            onAspectRatioChange={handleAspectRatioChange}
+            onImageSizeChange={handleImageSizeChange}
+            onGenerate={handleGenerate}
+          />
+        </div>
 
-        <!-- 图片展示 -->
+        <!-- 右列:图片展示 -->
         <ImageGallery images={generatedImages} {error} {isGenerating} />
       </div>
 

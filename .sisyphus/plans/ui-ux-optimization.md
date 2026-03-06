@@ -555,7 +555,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
     Evidence: .sisyphus/evidence/task-8-toast-still-works.png
   ```
 
-- [ ] 9. 桌面优先布局优化（减少滚动，层级更清晰）
+- [x] 9. 桌面优先布局优化（减少滚动，层级更清晰）
 
   **What to do**:
   - 调整 `src/routes/+page.svelte` 主内容布局：
@@ -609,7 +609,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
     Evidence: .sisyphus/evidence/task-9-mobile-layout.png
   ```
 
-- [ ] 10. PromptPanel 可用性增强（不加新功能，提升效率）
+- [x] 10. PromptPanel 可用性增强（不加新功能，提升效率）
 
   **What to do**:
   - 在 `src/lib/components/PromptPanel.svelte`：
@@ -654,7 +654,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
     Evidence: .sisyphus/evidence/task-10-clear.png
   ```
 
-- [ ] 11. ImageGallery/结果区可用性细化（桌面优先）
+- [x] 11. ImageGallery/结果区可用性细化（桌面优先）
 
   **What to do**:
   - 在 `src/lib/components/ImageGallery.svelte`：
