@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { MODELS, getModelConfig } from '$lib/models';
+
   interface Props {
     apiUrl: string;
     apiKey: string;
@@ -10,10 +12,6 @@
 
   let { apiUrl, apiKey, model, onApiUrlChange, onApiKeyChange, onModelChange }: Props = $props();
 
-  const predefinedModels = [
-    { value: 'gemini-2.5-flash-image', label: 'Gemini 2.5 Flash' },
-    { value: 'gemini-3-pro-image-preview', label: 'Gemini 3 Pro (预览)' }
-  ];
 
   // 验证状态
   let isApiKeyFocused = $state(false);
@@ -107,8 +105,8 @@
         value={model}
         onchange={(e) => onModelChange(e.currentTarget.value)}
       >
-        {#each predefinedModels as modelOption (modelOption.value)}
-          <option value={modelOption.value}>{modelOption.label}</option>
+        {#each MODELS as modelConfig (modelConfig.id)}
+          <option value={modelConfig.id}>{modelConfig.label}</option>
         {/each}
       </select>
       <p class="text-xs text-muted-foreground mt-2 ml-1">🤖 选择适合的 Gemini 图像生成模型</p>

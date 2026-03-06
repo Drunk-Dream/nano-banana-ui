@@ -48,6 +48,9 @@ export async function generateImage(params: GenerateImageParams): Promise<string
   const endpoint = `${apiUrl}/models/${model}:generateContent?key=${apiKey}`;
 
   // 构建 imageConfig
+  // gemini-2.5-flash-image: 仅支持 aspectRatio (固定 1K)
+  // gemini-3-pro-image-preview: 支持 aspectRatio + imageSize (1K/2K/4K)
+  // gemini-3.1-flash-image-preview: 支持 aspectRatio + imageSize (1K/2K/4K)
   const imageConfig: ImageConfig = {
     aspectRatio
   };
@@ -63,7 +66,7 @@ export async function generateImage(params: GenerateImageParams): Promise<string
         parts: [{ text: prompt }]
       }
     ],
-    config: {
+    generationConfig: {
       responseModalities: ['Image'],
       imageConfig
     }

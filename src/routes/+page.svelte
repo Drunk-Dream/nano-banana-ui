@@ -8,6 +8,7 @@
   import { STORAGE_KEYS } from '$lib/constants/storage';
   import { onMount } from 'svelte';
   import { themeMode, setThemeMode } from '$lib/stores/theme';
+  import { supportsImageSize } from '$lib/models';
   // 状态管理
   let apiUrl = $state('https://generativelanguage.googleapis.com/v1beta');
   let apiKey = $state('');
@@ -93,7 +94,7 @@
         model,
         prompt,
         aspectRatio,
-        ...(model === 'gemini-3-pro-image-preview' ? { imageSize } : {})
+        ...(supportsImageSize(model) ? { imageSize } : {})
       });
 
       generatedImages = images;

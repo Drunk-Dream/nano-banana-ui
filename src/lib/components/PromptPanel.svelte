@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { supportsImageSize, getSupportedAspectRatios, getSupportedImageSizes } from '$lib/models';
   interface Props {
     prompt: string;
     aspectRatio: string;
@@ -23,7 +24,8 @@
     onGenerate
   }: Props = $props();
 
-  const aspectRatios = [
+  // 宽高比选项映射
+  const aspectRatioOptions = [
     { value: '1:1', label: '1:1 正方形', icon: '⬜' },
     { value: '2:3', label: '2:3 竖屏', icon: '📱' },
     { value: '3:2', label: '3:2 横屏', icon: '🖼️' },
@@ -33,18 +35,32 @@
     { value: '5:4', label: '5:4 横屏', icon: '🖼️' },
     { value: '9:16', label: '9:16 竖屏', icon: '📱' },
     { value: '16:9', label: '16:9 横屏', icon: '🖥️' },
-    { value: '21:9', label: '21:9 超宽', icon: '🖥️' }
+    { value: '21:9', label: '21:9 超宽', icon: '🖥️' },
+    { value: '1:2', label: '1:2 竖屏', icon: '📱' },
+    { value: '2:1', label: '2:1 横屏', icon: '🖼️' },
+    { value: '5:3', label: '5:3 横屏', icon: '🖥️' },
+    { value: '3:5', label: '3:5 竖屏', icon: '📱' }
   ];
 
-  const imageSizes = [
+  const imageSizeOptions = [
     { value: '1K', label: '1K', icon: '📐' },
     { value: '2K', label: '2K', icon: '📏' },
     { value: '4K', label: '4K', icon: '📊' }
   ];
 
+  // 根据模型动态获取支持的选项
+  let supportedAspectRatios = $derived(getSupportedAspectRatios(model));
+  let supportedImageSizes = $derived(getSupportedImageSizes(model));
+  let availableAspectRatios = $derived(
+    aspectRatioOptions.filter((opt) => supportedAspectRatios.includes(opt.value))
+  );
+  let availableImageSizes = $derived(
+    imageSizeOptions.filter((opt) => supportedImageSizes.includes(opt.value))
+  );
+
   let promptLength = $derived(prompt.length);
   let isPromptValid = $derived(prompt.trim().length > 0);
-  let showImageSize = $derived(model === 'gemini-3-pro-image-preview');
+  let showImageSize = $derived(supportsImageSize(model));
   let canGenerate = $derived(!isGenerating && isPromptValid);
 
   function handleKeyDown(e: KeyboardEvent) {
@@ -130,7 +146,7 @@
         value={aspectRatio}
         onchange={(e) => onAspectRatioChange(e.currentTarget.value)}
       >
-        {#each aspectRatios as ratio (ratio.value)}
+        {#each availableAspectRatios as ratio (ratio.value)}
           <option value={ratio.value}>{ratio.icon} {ratio.label}</option>
         {/each}
       </select>
@@ -156,7 +172,7 @@
           value={imageSize}
           onchange={(e) => onImageSizeChange?.(e.currentTarget.value)}
         >
-          {#each imageSizes as size (size.value)}
+          {#each availableImageSizes as size (size.value)}
             <option value={size.value}>{size.icon} {size.label}</option>
           {/each}
         </select>
