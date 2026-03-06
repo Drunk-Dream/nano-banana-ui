@@ -1,5 +1,9 @@
 <script lang="ts">
   import { downloadImage } from '$lib/api';
+  import IconClose from './icons/IconClose.svelte';
+  import IconDownload from './icons/IconDownload.svelte';
+  import IconChevronLeft from './icons/IconChevronLeft.svelte';
+  import IconChevronRight from './icons/IconChevronRight.svelte';
 
   interface Props {
     images: string[];
@@ -65,14 +69,7 @@
       class="absolute top-4 right-4 p-2 text-white hover:text-gray-300 transition-colors z-10"
       aria-label="关闭"
     >
-      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M6 18L18 6M6 6l12 12"
-        />
-      </svg>
+      <IconClose size={32} class="" />
     </button>
 
     <!-- 下载按钮 -->
@@ -82,14 +79,7 @@
       class="absolute top-4 right-16 p-2 text-white hover:text-gray-300 transition-colors z-10"
       aria-label="下载"
     >
-      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-        />
-      </svg>
+      <IconDownload size={32} class="" />
     </button>
 
     <!-- 图片计数器 -->
@@ -115,14 +105,7 @@
         class="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-black/50 hover:bg-black/70 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded-full transition-all"
         aria-label="上一张"
       >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
+        <IconChevronLeft size={24} class="" />
       </button>
 
       <button
@@ -132,9 +115,7 @@
         class="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-black/50 hover:bg-black/70 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded-full transition-all"
         aria-label="下一张"
       >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
+        <IconChevronRight size={24} class="" />
       </button>
     {/if}
 

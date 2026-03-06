@@ -1,8 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      (function () {
+        try {
+          const stored = localStorage.getItem('nano-banana-theme');
+          const mode = ['system', 'light', 'dark'].includes(stored) ? stored : 'system';
+
+          let shouldBeDark = false;
+          if (mode === 'dark') {
+            shouldBeDark = true;
+          } else if (mode === 'system') {
+            shouldBeDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          }
+
+          document.documentElement.classList.toggle('dark', shouldBeDark);
+          document.documentElement.dataset.theme = mode;
+        } catch (e) {
+          // Fallback to system preference if localStorage fails
+          try {
+            const shouldBeDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.classList.toggle('dark', shouldBeDark);
+            document.documentElement.dataset.theme = 'system';
+          } catch (e2) {
+            // Ultimate fallback: do nothing, use default light theme
+          }
+        }
+      })();
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

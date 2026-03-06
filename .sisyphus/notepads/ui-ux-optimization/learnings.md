@@ -1,0 +1,143 @@
+# Learnings - UI/UX Optimization
+
+记录约定、模式、最佳实践。
+
+---
+
+## [2026-03-06T08:10] 初始代码审查
+
+### 项目结构
+
+- Svelte 5 (runes: $state/$derived)
+- Tailwind v4 + CSS变量主题系统
+- 已有.dark主题定义但无切换UI
+- localStorage用于API配置持久化
+
+### 关键发现
+
+1. **主题系统**: app.css已定义完整的.dark变量,使用@custom-variant dark (&:is(.dark \*))
+2. **Toast逻辑**: 完全在+page.svelte中,使用{@html}插入SVG图标
+3. **SVG重复**: Toast/ImageGallery/Lightbox中有大量重复的关闭/下载/箭头图标
+4. **Lightbox**: 缺少focus trap、滚动锁、回焦逻辑
+5. **+layout.svelte**: 极简,适合添加theme初始化
+
+### 技术约束
+
+- 不引入新依赖(测试框架/UI库)
+- 使用Svelte原生store(writable)
+- 主题采用app.html首屏脚本避免FOUC
+
+## 任务1: 主题策略落地
+
+### 实现策略
+
+- **首屏脚本位置**: 放在 `%sveltekit.head%` 之前,确保在任何 SvelteKit 注入内容之前执行
+- **localStorage key**: `nano-banana-theme`,值为 `system | light | dark`
+- **回退机制**: 双层 try/catch
+  - 外层捕获 localStorage 访问失败(隐私模式/权限问题)
+  - 内层捕获 matchMedia 失败(极端环境)
+  - 最终回退: 不做任何操作,使用默认亮色主题
+
+### 关键实现细节
+
+1. **值验证**: 使用 `['system', 'light', 'dark'].includes(stored)` 确保只接受合法值
+2. **主题应用**: `document.documentElement.classList.toggle('dark', shouldBeDark)` 直接操作根元素
+3. **调试标记**: `document.documentElement.dataset.theme = mode` 方便开发者工具查看当前模式
+4. **IIFE 包裹**: 使用立即执行函数避免污染全局作用域
+
+### 避免 FOUC 的关键
+
+- 脚本必须同步执行(不能 async/defer)
+- 必须在 `%sveltekit.head%` 之前(在任何样式表加载前)
+- 使用 `classList.toggle` 而非异步操作
+
+### 语言设置
+
+- 将 `<html lang="en">` 改为 `lang="zh-CN"`,符合项目中文界面定位
+
+## 任务3: Toast Store实现
+
+### Store设计决策
+
+1. **ID生成策略**: 优先使用`crypto.randomUUID()`(浏览器原生),回退到`${Date.now()}-${Math.random()}`
+   - 原因: crypto.randomUUID()提供更好的唯一性保证,但需要检测环境支持
+   - 回退机制确保SSR/旧浏览器兼容性
+
+2. **Timer管理**: 使用`Map<string, ReturnType<typeof setTimeout>>`存储timeout句柄
+   - 关键: `removeToast`时必须清理对应timer,避免内存泄漏
+   - 重复调用`removeToast`安全(先检查Map.has再清理)
+
+3. **Store结构**:
+   - `toasts`: writable<ToastMessage[]> - 响应式数组
+   - `pushToast`: 添加toast并自动设置超时移除
+   - `removeToast`: 手动移除toast并清理timer
+
+### 类型定义
+
+```typescript
+interface ToastMessage {
+  id: string;
+  message: string;
+  type: 'success' | 'error' | 'info' | 'warning';
+  duration: number;
+}
+```
+
+### 关键实现细节
+
+- `pushToast`返回生成的id,方便调用方手动移除
+- duration默认4000ms(与原逻辑一致)
+- 使用`toasts.update()`而非直接赋值,保持响应式
+- timeoutHandles在模块作用域,不暴露给外部
+
+### 验证结果
+
+- `npm run check`: 0 errors, 0 warnings
+- 文件位置: `src/lib/stores/toast.ts`
+- 导出: `toasts`, `pushToast`, `removeToast`, `ToastMessage`
+
+## Icon组件抽取(Task 4)
+
+### 设计决策
+
+1. **统一Props接口**:
+   - `size`: number类型,默认24,控制图标尺寸
+   - `class`: string类型,允许传递额外样式类
+   - `ariaLabel`: 可选string,用于无障碍标签(但实际应在按钮层级设置)
+
+2. **SVG属性**:
+   - 使用`width`和`height`属性而非Tailwind类,更精确控制尺寸
+   - 保留原始`viewBox`确保图标比例正确
+   - `aria-hidden`根据是否有ariaLabel动态设置(但实际使用中ariaLabel应在按钮上)
+
+3. **组件结构**:
+   - 每个icon组件独立文件,便于按需导入
+   - 保持SVG path数据不变,确保视觉一致性
+
+### 替换过程注意事项
+
+1. **Toast.svelte**:
+   - 只替换关闭按钮的SVG(line 65-71)
+   - 保留{@html}用于动态显示不同类型图标(success/error/info/warning)
+   - 关闭按钮使用IconClose,size=16匹配原w-4 h-4
+
+2. **ImageGallery.svelte**:
+   - 替换下载按钮SVG(line 151-158)
+   - 使用IconDownload,size=20匹配原w-5 h-5
+
+3. **Lightbox.svelte**:
+   - 替换4个SVG:关闭(size=32)、下载(size=32)、左箭头(size=24)、右箭头(size=24)
+   - 尺寸匹配原始w-8 h-8和w-6 h-6
+
+### 验证结果
+
+- LSP诊断:所有修改文件无错误
+- npm run lint:通过(格式化警告与任务无关)
+- 不再需要eslint-disable注释(Toast.svelte仍有{@html}用于其他图标,但关闭按钮已改用组件)
+
+### 技术收益
+
+1. **可维护性**:图标集中管理,修改一处即可
+2. **类型安全**:TypeScript props确保正确使用
+3. **代码复用**:避免重复SVG代码
+4. **无障碍性**:统一aria-label处理(虽然实际应在按钮层级)
