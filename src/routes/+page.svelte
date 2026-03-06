@@ -5,6 +5,7 @@
   import PromptPanel from '$lib/components/PromptPanel.svelte';
   import Toast from '$lib/components/Toast.svelte';
   import { pushToast } from '$lib/stores/toast';
+  import { STORAGE_KEYS } from '$lib/constants/storage';
   import { onMount } from 'svelte';
   import { themeMode, setThemeMode } from '$lib/stores/theme';
   // 状态管理
@@ -18,12 +19,6 @@
   let generatedImages = $state<string[]>([]);
   let error = $state<string | null>(null);
 
-  // localStorage 键名
-  const STORAGE_KEYS = {
-    API_URL: 'nano-banana-api-url',
-    API_KEY: 'nano-banana-api-key',
-    MODEL: 'nano-banana-model'
-  };
 
   // 从 localStorage 加载设置
   onMount(() => {

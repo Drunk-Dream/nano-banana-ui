@@ -352,7 +352,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
     Evidence: .sisyphus/evidence/task-4-icons-a11y.txt
   ```
 
-- [ ] 5. 落地主题 UI（桌面优先）并接入 Theme store
+- [x] 5. 落地主题 UI（桌面优先）并接入 Theme store
 
   **What to do**:
   - 在 `src/routes/+page.svelte` 的标题区域加入“外观”控件：使用现有 `.enhanced-select` 风格，提供 3 个选项：跟随系统/浅色/深色。
@@ -394,7 +394,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
     Evidence: .sisyphus/evidence/task-5-theme-ui-mobile.png
   ```
 
-- [ ] 6. Toast 组件 a11y 升级 + 接入 Toast store
+- [x] 6. Toast 组件 a11y 升级 + 接入 Toast store
 
   **What to do**:
   - 改造 `src/lib/components/Toast.svelte`：
@@ -442,7 +442,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
     Evidence: .sisyphus/evidence/task-6-toast-close.mp4
   ```
 
-- [ ] 7. Lightbox 无障碍完善（focus trap + 回焦 + 滚动锁）
+- [x] 7. Lightbox 无障碍完善（focus trap + 回焦 + 滚动锁）
 
   **What to do**:
   - 在 `src/lib/components/Lightbox.svelte`：
@@ -502,7 +502,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
     Evidence: .sisyphus/evidence/task-7-lightbox-disabled-loop.mp4
   ```
 
-- [ ] 8. +page 解耦：迁移 toast/theme 相关逻辑，减少页面状态噪音
+- [x] 8. +page 解耦：迁移 toast/theme 相关逻辑，减少页面状态噪音
 
   **What to do**:
   - `src/routes/+page.svelte`：

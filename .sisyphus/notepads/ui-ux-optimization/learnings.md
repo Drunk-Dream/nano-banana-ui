@@ -277,3 +277,21 @@ interface ToastMessage {
 - lint通过(无eslint错误)
 - error toast使用assertive优先级
 - 其他toast使用polite优先级
+
+## Task 8: Storage Keys 解耦
+
+### 实施内容
+- 创建 `src/lib/constants/storage.ts` 统一管理 localStorage keys
+- 从 `+page.svelte` 移除 STORAGE_KEYS 定义，改为导入
+- 更新 `theme.ts` 使用 STORAGE_KEYS.THEME 替代硬编码字符串
+
+### 技术发现
+- localStorage key 名称保持不变，确保向后兼容
+- 使用 `as const` 确保类型安全
+- 集中管理常量便于维护和重构
+
+### 验证结果
+- `npm run check` 通过，无类型错误
+- 所有 localStorage 操作统一引用常量
+- Toast 和 Theme store 已在前序任务中完成集成
+

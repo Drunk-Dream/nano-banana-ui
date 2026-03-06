@@ -1,9 +1,7 @@
 import { writable } from 'svelte/store';
+import { STORAGE_KEYS } from '$lib/constants/storage';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
-
-const STORAGE_KEY = 'nano-banana-theme';
-
 export const themeMode = writable<ThemeMode>('system');
 
 let mediaQuery: MediaQueryList | null = null;
@@ -24,7 +22,7 @@ export function setThemeMode(mode: ThemeMode): void {
   themeMode.set(mode);
 
   try {
-    localStorage.setItem(STORAGE_KEY, mode);
+    localStorage.setItem(STORAGE_KEYS.THEME, mode);
   } catch (e) {
     console.warn('Failed to save theme to localStorage:', e);
   }
@@ -54,7 +52,7 @@ export function initTheme(): void {
   let savedMode: ThemeMode = 'system';
 
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(STORAGE_KEYS.THEME);
     if (saved === 'light' || saved === 'dark' || saved === 'system') {
       savedMode = saved;
     }
