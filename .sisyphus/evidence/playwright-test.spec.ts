@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 
 test('桌面双栏布局', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
