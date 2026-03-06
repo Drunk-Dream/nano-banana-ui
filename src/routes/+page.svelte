@@ -19,7 +19,6 @@
   let generatedImages = $state<string[]>([]);
   let error = $state<string | null>(null);
 
-
   // 从 localStorage 加载设置
   onMount(() => {
     if (typeof window !== 'undefined') {

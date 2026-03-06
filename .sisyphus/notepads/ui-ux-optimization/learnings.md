@@ -236,30 +236,35 @@ interface ToastMessage {
 ## 任务5: 主题UI落地
 
 ### 实现要点
+
 - **标题区域布局**: 使用`relative`定位容器,支持`absolute`定位的右上角控件
-- **响应式设计**: 
+- **响应式设计**:
   - 桌面端(lg+): `absolute top-0 right-0 hidden lg:block`
   - 移动端: `flex justify-center mb-6 lg:hidden`
 - **样式复用**: 使用现有`.enhanced-select`样式保持UI一致性
 - **Store绑定**: 使用`$themeMode`访问store值,`setThemeMode`更新主题
 
 ### Toast系统重构
+
 - 从组件内部状态迁移到`$lib/stores/toast.ts`
 - 使用`pushToast({ message, type, duration? })`替代`addToast()`
 - Toast组件简化为`<Toast />`无需传递props
 
 ### Svelte 5特性
+
 - Store响应式访问: `$themeMode`自动订阅
 - 事件处理: `onchange={(e) => setThemeMode(e.currentTarget.value as ThemeMode)}`
 - 类型安全: 使用`as 'system' | 'light' | 'dark'`确保类型正确
 
 ### 验证通过
+
 - `npm run check`: 0 errors, 0 warnings
 - 主题切换立即生效(setThemeMode会立即应用到document.documentElement)
 
 ## Toast组件a11y升级 (任务6)
 
 ### 实现要点
+
 - Toast组件改为从toast store直接读取($toasts)
 - 根据toast类型设置不同的a11y属性:
   - error: `role="alert" aria-live="assertive"` (高优先级,立即通知)
@@ -269,11 +274,13 @@ interface ToastMessage {
 - 保留eslint-disable注释(其他类型图标仍需{@html})
 
 ### 页面集成
+
 - +page.svelte移除本地toast状态管理
 - 改用`pushToast({ message, type, duration? })`
 - Toast组件无需props,直接`<Toast />`
 
 ### 验证
+
 - lint通过(无eslint错误)
 - error toast使用assertive优先级
 - 其他toast使用polite优先级
@@ -281,41 +288,46 @@ interface ToastMessage {
 ## Task 8: Storage Keys 解耦
 
 ### 实施内容
+
 - 创建 `src/lib/constants/storage.ts` 统一管理 localStorage keys
 - 从 `+page.svelte` 移除 STORAGE_KEYS 定义，改为导入
 - 更新 `theme.ts` 使用 STORAGE_KEYS.THEME 替代硬编码字符串
 
 ### 技术发现
+
 - localStorage key 名称保持不变，确保向后兼容
 - 使用 `as const` 确保类型安全
 - 集中管理常量便于维护和重构
 
 ### 验证结果
+
 - `npm run check` 通过，无类型错误
 - 所有 localStorage 操作统一引用常量
 - Toast 和 Theme store 已在前序任务中完成集成
 
-
 ## Task 11: ImageGallery可用性细化
 
 ### 实施内容
+
 1. **懒加载优化**: 为`<img>`标签添加`loading="lazy"`属性,提升页面性能
 2. **可访问性增强**: 改进`aria-label`描述,从"查看图片 {index + 1}"改为"图片 {index + 1},按 Enter 或空格键打开预览,悬停可下载",提供更清晰的交互指引
 3. **保持现有功能**: 键盘交互(Enter/Space打开lightbox)、role=button、tabindex=0均保持不变
 
 ### 技术细节
+
 - 图片懒加载通过HTML原生`loading="lazy"`实现,无需额外JS
 - aria-label包含操作提示,符合WCAG可访问性指南
 - 骨架屏count=1与项目实际需求一致(单图生成)
 
 ### 验证结果
+
 - `npm run check`通过,无类型错误
 - 修复了img标签闭合问题(注释位置导致的语法错误)
-
 
 ## Task 9: 桌面优先布局优化
 
 ### 实现要点
+
 - 容器宽度: max-w-4xl → max-w-6xl (增加可用空间)
 - 桌面布局: `lg:grid lg:grid-cols-[420px_1fr] lg:gap-6`
   - 左列: 420px固定宽度,包含ConfigPanel和PromptPanel
@@ -326,18 +338,21 @@ interface ToastMessage {
 - 移动端: 保持单列布局,顺序为配置→生成→结果
 
 ### 布局优势
+
 - 桌面端减少滚动: 左侧操作区和右侧结果区并排显示
 - 层级更清晰: 左侧输入,右侧输出,符合用户心智模型
 - 响应式友好: 小屏自动回退到单列流式布局
 - 间距统一: 由父级容器统一控制,避免组件间距不一致
 
 ### 技术细节
+
 - Tailwind Grid: 使用grid-cols-[420px_1fr]精确控制列宽
 - 响应式前缀: lg:前缀确保只在大屏生效
 - 间距策略: space-y-6用于单列,gap-6用于grid列间距
 - 组件解耦: 组件本身不带外边距,由父级布局控制
 
 ### 验证结果
+
 - npm run check: 通过,无类型错误
 - npm run build: 成功构建
 - 桌面布局(1280x800): 双栏显示,左侧420px,右侧自适应
@@ -379,3 +394,93 @@ interface ToastMessage {
 - 快捷键仅在可生成时触发,符合预期
 - 清空按钮条件显示,避免UI噪音
 - 无障碍属性完整,支持屏幕阅读器
+
+## Task 12: 全量回归测试与验收
+
+### 测试执行概况
+
+**测试时间**: 2026-03-06
+**测试工具**: Playwright + Chromium
+**测试环境**: 
+- 桌面: 1280x800
+- 移动: 390x844
+- 开发服务器: http://localhost:5173
+
+### 命令验证结果
+
+1. **npm run lint**: ✅ 通过
+   - 修复了evidence目录下测试文件的unused import
+   - 修复了prettier格式问题
+   
+2. **npm run check**: ✅ 通过
+   - Svelte类型检查无错误
+   
+3. **npm run build**: ✅ 通过
+   - Client: 167 modules
+   - Server: 206 modules
+   - 构建时间: ~4秒
+
+### 关键路径验证
+
+#### 1. 配置持久化 ✅
+- API URL/Key/Model均正确持久化到localStorage
+- 刷新页面后配置保持不变
+- 证据: task-12-config-persistence.png
+
+#### 2. Toast提示系统 ✅
+- 缺失提示词时正确显示warning toast
+- Toast使用role="status"和aria-live="polite"
+- 证据: task-12-missing-input-toast.png
+
+#### 3. 主题切换 ✅
+- Light/Dark主题正确应用到html.classList
+- 主题选择器在桌面端右上角,移动端顶部中央
+- 主题持久化到localStorage,刷新后保持
+- 证据: task-12-theme-light.png, task-12-theme-dark.png, task-12-theme-persistence.txt
+
+#### 4. 响应式布局 ✅
+- 桌面端: 双栏布局(420px + 自适应)
+- 移动端: 单列流式布局
+- 证据: task-12-desktop-responsive.png, task-12-mobile-responsive.png
+
+#### 5. 控制台错误检查 ✅
+- 页面加载和交互过程无console.error
+- 无pageerror事件
+- 证据: task-12-console-log.txt
+
+### Playwright测试技术发现
+
+1. **主题选择器定位挑战**:
+   - 页面有多个select元素(model/aspectRatio/imageSize/theme)
+   - 桌面端主题选择器在lg:block容器中,移动端在lg:hidden容器中
+   - 解决方案: 使用JavaScript直接查找包含system/light/dark选项的select
+
+2. **生成按钮disabled状态**:
+   - 按钮在未填写提示词时为disabled
+   - Playwright默认不点击disabled元素
+   - 解决方案: 使用force:true或先填写内容再清空触发验证
+
+3. **Toast动态渲染**:
+   - Toast通过store动态添加到DOM
+   - 需要使用role="status"或role="alert"定位
+   - 等待时间需要考虑动画duration
+
+### 证据文件清单
+
+生成10个证据文件:
+- 4个响应式布局截图(desktop/mobile, empty/filled)
+- 3个主题截图(light/dark/persistence)
+- 1个配置持久化截图
+- 1个Toast提示截图
+- 1个控制台日志文件
+
+### 技术收益
+
+1. **自动化QA**: Playwright测试脚本可复用于CI/CD
+2. **回归保护**: 关键路径有截图证据,便于视觉回归对比
+3. **无障碍验证**: 通过role/aria属性验证a11y实现
+4. **跨设备验证**: 桌面/移动端布局均通过测试
+
+### 遗留问题
+
+无。所有关键路径均验证通过,应用已准备好生产部署。

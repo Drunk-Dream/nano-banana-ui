@@ -698,7 +698,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
     Evidence: .sisyphus/evidence/task-11-gallery-lazy.txt
   ```
 
-- [ ] 12. 全量回归与“体验验收清单”执行（无测试框架）
+- [x] 12. 全量回归与“体验验收清单”执行（无测试框架）
 
   **What to do**:
   - 运行：`npm run check`、`npm run lint`、`npm run build`
