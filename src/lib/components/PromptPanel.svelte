@@ -75,13 +75,13 @@
   }
 </script>
 
-<div class="glass-card rounded-xl p-6 animate-fade-in-up delay-100">
-  <div class="flex items-center gap-2 mb-5">
+<div class="glass-card rounded-xl p-6 lg:p-4 animate-fade-in-up delay-100">
+  <div class="flex items-center gap-2 mb-5 lg:mb-3">
     <div class="w-1 h-6 bg-linear-to-b from-amber-500 to-orange-500 rounded-full"></div>
     <h2 class="text-xl font-bold text-foreground">图片生成</h2>
   </div>
 
-  <div class="space-y-5">
+  <div class="space-y-5 lg:space-y-3">
     <!-- Prompt -->
     <div class="group">
       <div class="flex items-center justify-between mb-2">
@@ -105,19 +105,19 @@
       <textarea
         id="prompt"
         rows="4"
-        class="enhanced-textarea {isPromptValid ? '' : 'border-input'}"
+        class="enhanced-textarea resize-y lg:resize-none lg:min-h-[5rem] lg:max-h-[5rem] {isPromptValid ? '' : 'border-input'}"
         value={prompt}
         oninput={(e) => onPromptChange(e.currentTarget.value)}
         onkeydown={handleKeyDown}
         placeholder="描述您想要生成的图片,例如:一只可爱的橘猫在阳光下的花园里玩耍,周围开满了五颜六色的花朵..."
       ></textarea>
       {#if !isPromptValid}
-        <p class="text-xs text-muted-foreground mt-2 ml-1">✍️ 请描述您想要生成的图片内容</p>
+        <p class="text-xs text-muted-foreground mt-2 lg:mt-1 ml-1">✍️ 请描述您想要生成的图片内容</p>
       {/if}
       {#if isPromptValid}
         <button
           type="button"
-          class="text-xs text-muted-foreground hover:text-foreground transition-colors mt-2 ml-1"
+          class="text-xs text-muted-foreground hover:text-foreground transition-colors mt-2 lg:mt-1 ml-1"
           onclick={handleClear}
           aria-label="清空提示词"
         >
@@ -126,63 +126,68 @@
       {/if}
     </div>
 
-    <!-- Aspect Ratio -->
-    <div class="group">
-      <label for="aspectRatio" class="block text-sm font-semibold text-foreground mb-2">
-        <span class="inline-flex items-center gap-1">
-          <svg class="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
-            <path
-              fill-rule="evenodd"
-              d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
-              clip-rule="evenodd"
-            />
-          </svg>
-          宽高比
-        </span>
-      </label>
-      <select
-        id="aspectRatio"
-        class="enhanced-select"
-        value={aspectRatio}
-        onchange={(e) => onAspectRatioChange(e.currentTarget.value)}
-      >
-        {#each availableAspectRatios as ratio (ratio.value)}
-          <option value={ratio.value}>{ratio.icon} {ratio.label}</option>
-        {/each}
-      </select>
-    </div>
-
-    <!-- Image Size (only for gemini-3-pro-image-preview) -->
-    {#if showImageSize}
+    <!-- Options Area (Side-by-side on desktop) -->
+    <div class="space-y-5 lg:space-y-0 lg:grid lg:gap-3"
+         class:lg:grid-cols-2={showImageSize}
+         class:lg:grid-cols-1={!showImageSize}>
+      <!-- Aspect Ratio -->
       <div class="group">
-        <label for="imageSize" class="block text-sm font-semibold text-foreground mb-2">
+        <label for="aspectRatio" class="block text-sm font-semibold text-foreground mb-2">
           <span class="inline-flex items-center gap-1">
             <svg class="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fill-rule="evenodd"
-                d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"
+                d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
+                clip-rule="evenodd"
               />
             </svg>
-            图片尺寸
+            宽高比
           </span>
         </label>
         <select
-          id="imageSize"
+          id="aspectRatio"
           class="enhanced-select"
-          value={imageSize}
-          onchange={(e) => onImageSizeChange?.(e.currentTarget.value)}
+          value={aspectRatio}
+          onchange={(e) => onAspectRatioChange(e.currentTarget.value)}
         >
-          {#each availableImageSizes as size (size.value)}
-            <option value={size.value}>{size.icon} {size.label}</option>
+          {#each availableAspectRatios as ratio (ratio.value)}
+            <option value={ratio.value}>{ratio.icon} {ratio.label}</option>
           {/each}
         </select>
       </div>
-    {/if}
+
+      <!-- Image Size (only for gemini-3-pro-image-preview) -->
+      {#if showImageSize}
+        <div class="group">
+          <label for="imageSize" class="block text-sm font-semibold text-foreground mb-2">
+            <span class="inline-flex items-center gap-1">
+              <svg class="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"
+                />
+              </svg>
+              图片尺寸
+            </span>
+          </label>
+          <select
+            id="imageSize"
+            class="enhanced-select"
+            value={imageSize}
+            onchange={(e) => onImageSizeChange?.(e.currentTarget.value)}
+          >
+            {#each availableImageSizes as size (size.value)}
+              <option value={size.value}>{size.icon} {size.label}</option>
+            {/each}
+          </select>
+        </div>
+      {/if}
+    </div>
 
     <!-- Generate Button -->
     <button
       type="button"
-      class="btn-primary mt-6"
+      class="btn-primary mt-6 lg:mt-4"
       onclick={onGenerate}
       disabled={!canGenerate}
       aria-busy={isGenerating}

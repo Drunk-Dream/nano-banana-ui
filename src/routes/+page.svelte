@@ -387,14 +387,16 @@
   <meta name="description" content="Google Gemini API 图片生成前端界面" />
 </svelte:head>
 
-<div class="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-yellow-100">
+<div class="min-h-screen lg:h-dvh lg:overflow-hidden bg-linear-to-br from-amber-50 via-orange-50 to-yellow-100">
   <!-- 顶部装饰条 -->
-  <div class="h-1.5 bg-linear-to-r from-yellow-400 via-amber-500 to-orange-500"></div>
+  <div class="h-1.5 shrink-0 bg-linear-to-r from-yellow-400 via-amber-500 to-orange-500"></div>
 
-  <div class="py-8 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-6xl mx-auto">
-      <!-- 标题区域 -->
-      <div class="relative text-center mb-10">
+  <div class="py-8 lg:py-4 px-4 sm:px-6 lg:px-8 lg:h-[calc(100dvh-0.375rem)] lg:flex lg:flex-col">
+    <div class="max-w-6xl mx-auto lg:flex lg:flex-col lg:h-full lg:w-full">
+      <!-- 固定区域 -->
+      <div class="shrink-0">
+        <!-- 标题区域 -->
+        <div class="relative text-center mb-10 lg:mb-4">
         <!-- 主题选择器 - 桌面端右上角 -->
         <div class="absolute top-0 right-0 hidden lg:block">
           <select
@@ -408,23 +410,23 @@
           </select>
         </div>
 
-        <div class="inline-flex items-center justify-center mb-4">
+        <div class="inline-flex items-center justify-center mb-4 lg:mb-2">
           <div class="relative">
             <div
-              class="w-16 h-16 bg-linear-to-br from-yellow-400 to-amber-500 rounded-2xl rotate-3 shadow-lg"
+              class="w-16 h-16 lg:w-12 lg:h-12 bg-linear-to-br from-yellow-400 to-amber-500 rounded-2xl rotate-3 shadow-lg"
             ></div>
             <div
-              class="absolute inset-0 w-16 h-16 bg-linear-to-br from-amber-400 to-orange-500 rounded-2xl -rotate-3 shadow-lg opacity-80"
+              class="absolute inset-0 w-16 h-16 lg:w-12 lg:h-12 bg-linear-to-br from-amber-400 to-orange-500 rounded-2xl -rotate-3 shadow-lg opacity-80"
             ></div>
-            <span class="absolute inset-0 flex items-center justify-center text-3xl">🍌</span>
+            <span class="absolute inset-0 flex items-center justify-center text-3xl lg:text-2xl">🍌</span>
           </div>
         </div>
         <h1
-          class="text-4xl sm:text-5xl font-extrabold bg-linear-to-r from-amber-600 via-orange-500 to-yellow-500 bg-clip-text text-transparent mb-3"
+          class="text-4xl sm:text-5xl lg:text-3xl font-extrabold bg-linear-to-r from-amber-600 via-orange-500 to-yellow-500 bg-clip-text text-transparent mb-3 lg:mb-1"
         >
           Nano Banana UI
         </h1>
-        <p class="text-muted-foreground text-lg">基于 Google Gemini API 的 AI 图片生成工具</p>
+        <p class="text-muted-foreground text-lg lg:text-base">基于 Google Gemini API 的 AI 图片生成工具</p>
       </div>
 
       <!-- 主题选择器 - 移动端 -->
@@ -440,10 +442,12 @@
         </select>
       </div>
 
+      </div>
+
       <!-- 主要内容区域 -->
-      <div class="space-y-6 lg:grid lg:grid-cols-[420px_1fr] lg:gap-6">
+      <div class="flex-1 min-h-0 space-y-6 lg:space-y-0 lg:grid lg:grid-cols-[420px_1fr] lg:gap-6">
         <!-- 左列:配置和提示词 -->
-        <div class="space-y-6">
+        <div class="space-y-6 lg:overflow-y-auto lg:pr-2 scrollbar-thin">
           <!-- 配置面板 -->
           <ConfigPanel
             {apiConfigs}
@@ -477,11 +481,13 @@
         </div>
 
         <!-- 右列:图片展示 -->
-        <ImageGallery images={generatedImages} {error} {isGenerating} />
+        <div class="lg:overflow-y-auto lg:pr-2 scrollbar-thin">
+          <ImageGallery images={generatedImages} {error} {isGenerating} />
+        </div>
       </div>
 
       <!-- 页脚 -->
-      <div class="text-center mt-12 pb-8 animate-fade-in-up delay-300">
+      <div class="shrink-0 text-center mt-12 lg:mt-4 pb-8 lg:pb-2 animate-fade-in-up delay-300">
         <div
           class="inline-flex items-center gap-2 px-4 py-2 bg-card/60 backdrop-blur-sm rounded-full shadow-sm hover:shadow-md transition-all"
         >

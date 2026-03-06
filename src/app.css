@@ -313,4 +313,47 @@
   .delay-300 {
     animation-delay: 300ms;
   }
+
+  /* 自定义滚动条样式（仅桌面端） */
+  @media (min-width: 1024px) {
+    .scrollbar-thin {
+      /* Firefox */
+      scrollbar-width: thin;
+      scrollbar-color: oklch(0.7 0.05 280) transparent;
+    }
+    
+    /* Webkit browsers (Chrome, Safari, Edge) */
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background-color: oklch(0.7 0.05 280);
+      border-radius: 4px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background-color: oklch(0.6 0.05 280);
+    }
+    
+    /* 暗色模式 */
+    .dark .scrollbar-thin {
+      scrollbar-color: oklch(0.4 0.05 280) transparent;
+    }
+    
+    .dark .scrollbar-thin::-webkit-scrollbar-thumb {
+      background-color: oklch(0.4 0.05 280);
+    }
+    
+    .dark .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background-color: oklch(0.5 0.05 280);
+    }
+  }
 }
