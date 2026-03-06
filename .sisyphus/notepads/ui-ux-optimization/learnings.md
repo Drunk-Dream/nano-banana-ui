@@ -189,3 +189,20 @@ interface ToastMessage {
 2. **内存安全**: matchMedia监听器正确管理,无泄漏风险
 3. **SSR兼容**: 所有浏览器API调用都有环境检测
 4. **可测试性**: idempotent设计便于单元测试
+
+## Task 2.1: 根布局Theme初始化
+
+**实施方式**:
+- 在`src/routes/+layout.svelte`的`onMount`中调用`initTheme()`
+- 确保Theme初始化只在客户端执行一次
+- 保持布局文件简洁,只添加必要的初始化逻辑
+
+**验证结果**:
+- `npm run check`通过,无类型错误
+- LSP诊断无问题
+- Theme初始化逻辑已集成到应用根布局
+
+**关键发现**:
+- SvelteKit的`+layout.svelte`是全局初始化的理想位置
+- `onMount`确保代码只在浏览器环境执行,避免SSR问题
+- 根布局初始化保证所有页面都能正确应用主题

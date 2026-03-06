@@ -165,7 +165,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
     Evidence: .sisyphus/evidence/task-1-theme-system-toggle.png
   ```
 
-- [ ] 2. 新增最小 Theme store（仅 UI 关注点）
+- [x] 2. 新增最小 Theme store（仅 UI 关注点）
 
   **What to do**:
   - 新建目录 `src/lib/stores/`（若不存在）。
@@ -216,7 +216,7 @@ Wave 3（UX polish/布局）：9 桌面布局、10 PromptPanel 效率、11 Image
     Evidence: .sisyphus/evidence/task-2-theme-fallback.png
   ```
 
-- [ ] 2.1 在根布局初始化 Theme（一次性）
+- [x] 2.1 在根布局初始化 Theme（一次性）
 
   **What to do**:
   - 修改 `src/routes/+layout.svelte`：
